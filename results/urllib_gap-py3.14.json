@@ -1,0 +1,427 @@
+{
+  "python": "3.14.3",
+  "implementation": "CPython",
+  "wpt_web_urls": {
+    "total": 312,
+    "counts": {
+      "agree": 223,
+      "same-destination": 45,
+      "different-destination": 12,
+      "urllib-only": 0,
+      "standard-only": 32,
+      "both-reject": 0
+    },
+    "examples": {
+      "agree": [
+        {
+          "input": "http://example\t.\norg",
+          "base": "http://example.org/foo/bar",
+          "standard": "http://example.org:80",
+          "urllib": "http://example.org:80"
+        },
+        {
+          "input": "http://user:pass@foo:21/bar;par?b#c",
+          "base": "http://example.org/foo/bar",
+          "standard": "http://foo:21",
+          "urllib": "http://foo:21"
+        },
+        {
+          "input": "https://test:@test",
+          "base": null,
+          "standard": "https://test:443",
+          "urllib": "https://test:443"
+        },
+        {
+          "input": "https://:@test",
+          "base": null,
+          "standard": "https://test:443",
+          "urllib": "https://test:443"
+        },
+        {
+          "input": "http:foo.com",
+          "base": "http://example.org/foo/bar",
+          "standard": "http://example.org:80",
+          "urllib": "http://example.org:80"
+        }
+      ],
+      "same-destination": [
+        {
+          "input": "http://\u00e9@\u00e9",
+          "base": null,
+          "standard": "http://xn--9ca:80",
+          "urllib": "http://\u00e9:80"
+        },
+        {
+          "input": "http://[::127.0.0.1]",
+          "base": "http://example.org/foo/bar",
+          "standard": "http://[::7f00:1]:80",
+          "urllib": "http://[::127.0.0.1]:80"
+        },
+        {
+          "input": "http://[0:0:0:0:0:0:13.1.68.3]",
+          "base": "http://example.org/foo/bar",
+          "standard": "http://[::d01:4403]:80",
+          "urllib": "http://[0:0:0:0:0:0:13.1.68.3]:80"
+        },
+        {
+          "input": "http://192.0x00A80001",
+          "base": null,
+          "standard": "http://192.168.0.1:80",
+          "urllib": "http://192.0x00a80001:80"
+        },
+        {
+          "input": "http://GOO\u200b\u2060\ufeffgoo.com",
+          "base": "http://other.com/",
+          "standard": "http://googoo.com:80",
+          "urllib": "http://goo\u200b\u2060\ufeffgoo.com:80"
+        }
+      ],
+      "different-destination": [
+        {
+          "input": "\\\\x\\hello",
+          "base": "http://example.org/foo/bar",
+          "standard": "http://x:80",
+          "urllib": "http://example.org:80"
+        },
+        {
+          "input": "http:\\\\foo.com\\",
+          "base": "http://example.org/foo/bar",
+          "standard": "http://foo.com:80",
+          "urllib": "http://example.org:80"
+        },
+        {
+          "input": "http:\\\\a\\b:c\\d@foo.com\\",
+          "base": "http://example.org/foo/bar",
+          "standard": "http://a:80",
+          "urllib": "http://example.org:80"
+        },
+        {
+          "input": "http://a:b@c\\",
+          "base": null,
+          "standard": "http://c:80",
+          "urllib": "http://c\\:80"
+        },
+        {
+          "input": "ws://a@b\\c",
+          "base": null,
+          "standard": "ws://b:80",
+          "urllib": "ws://b\\c:80"
+        }
+      ],
+      "standard-only": [
+        {
+          "input": "http://&a:foo(b]c@d:2/",
+          "base": "http://example.org/foo/bar",
+          "standard": "http://d:2",
+          "urllib": "error (ValueError: Invalid IPv6 URL)"
+        },
+        {
+          "input": "ftp:/example.com/",
+          "base": "http://example.org/foo/bar",
+          "standard": "ftp://example.com:21",
+          "urllib": "ftp://None:21"
+        },
+        {
+          "input": "https:/example.com/",
+          "base": "http://example.org/foo/bar",
+          "standard": "https://example.com:443",
+          "urllib": "https://None:443"
+        },
+        {
+          "input": "ws:/example.com/",
+          "base": "http://example.org/foo/bar",
+          "standard": "ws://example.com:80",
+          "urllib": "ws://None:80"
+        },
+        {
+          "input": "wss:/example.com/",
+          "base": "http://example.org/foo/bar",
+          "standard": "wss://example.com:443",
+          "urllib": "wss://None:443"
+        }
+      ]
+    }
+  },
+  "wpt_must_fail": {
+    "total": 305,
+    "counts": {
+      "agree": 0,
+      "same-destination": 0,
+      "different-destination": 0,
+      "urllib-only": 173,
+      "standard-only": 0,
+      "both-reject": 132
+    },
+    "examples": {
+      "urllib-only": [
+        {
+          "input": "file://example:1/",
+          "base": null,
+          "standard": "failure (domain-to-ASCII)",
+          "urllib": "file://example:1"
+        },
+        {
+          "input": "file://example%/",
+          "base": null,
+          "standard": "failure (domain-to-ASCII)",
+          "urllib": "file://example%:None"
+        },
+        {
+          "input": "http://example example.com",
+          "base": "http://other.com/",
+          "standard": "failure (domain-to-ASCII)",
+          "urllib": "http://example example.com:80"
+        },
+        {
+          "input": "http://Goo%20 goo%7C|.com",
+          "base": "http://other.com/",
+          "standard": "failure (domain-to-ASCII)",
+          "urllib": "http://goo%20 goo%7C|.com:80"
+        },
+        {
+          "input": "http://GOO\u00a0\u3000goo.com",
+          "base": "http://other.com/",
+          "standard": "failure (domain-to-ASCII)",
+          "urllib": "http://goo\u00a0\u3000goo.com:80"
+        }
+      ],
+      "both-reject": [
+        {
+          "input": "http://f:b/c",
+          "base": "http://example.org/foo/bar",
+          "standard": "failure (port-invalid)",
+          "urllib": "error (ValueError: Port could not be cast to integer value as 'b')"
+        },
+        {
+          "input": "http://f: /c",
+          "base": "http://example.org/foo/bar",
+          "standard": "failure (port-invalid)",
+          "urllib": "error (ValueError: Port could not be cast to integer value as ' ')"
+        },
+        {
+          "input": "http://f:fifty-two/c",
+          "base": "http://example.org/foo/bar",
+          "standard": "failure (port-invalid)",
+          "urllib": "error (ValueError: Port could not be cast to integer value as 'fifty-two')"
+        },
+        {
+          "input": "http://f:999999/c",
+          "base": "http://example.org/foo/bar",
+          "standard": "failure (port-out-of-range)",
+          "urllib": "error (ValueError: Port out of range 0-65535)"
+        },
+        {
+          "input": "non-special://f:999999/c",
+          "base": "http://example.org/foo/bar",
+          "standard": "failure (port-out-of-range)",
+          "urllib": "error (ValueError: Port out of range 0-65535)"
+        }
+      ]
+    }
+  },
+  "generated_100k_seed_2026": {
+    "total": 100000,
+    "counts": {
+      "agree": 50648,
+      "same-destination": 861,
+      "different-destination": 1433,
+      "urllib-only": 3477,
+      "standard-only": 12298,
+      "both-reject": 31283
+    },
+    "examples": {
+      "agree": [
+        {
+          "input": "javascript:///@@1.2.3.4.5:00080/a/../..? x##",
+          "base": "about:blank",
+          "standard": "javascript://None:None",
+          "urllib": "javascript://None:None"
+        },
+        {
+          "input": "\n user:@[::1]:8:65536/a/./b/../c\u001f",
+          "base": "file://host/x/y",
+          "standard": "user://None:None",
+          "urllib": "user://None:None"
+        },
+        {
+          "input": "git+s..sh:\\/x\\@\u0000%0b/%?'#%",
+          "base": "about:blank",
+          "standard": "git+s..sh://None:None",
+          "urllib": "git+s..sh://None:None"
+        },
+        {
+          "input": "a1.+-:////@@[1::2::3]:\u00a0:/a%20b?\"<>`",
+          "base": "foo://host",
+          "standard": "a1.+-://None:None",
+          "urllib": "a1.+-://None:None"
+        },
+        {
+          "input": "git+ssh:///%40@1.0x:00080/%2E%2e/x?\u00fc#%",
+          "base": "http://example.org/foo/bar",
+          "standard": "git+ssh://None:None",
+          "urllib": "git+ssh://None:None"
+        }
+      ],
+      "same-destination": [
+        {
+          "input": "http://[1:0\r::]",
+          "base": null,
+          "standard": "http://[1::]:80",
+          "urllib": "http://[1:0::]:80"
+        },
+        {
+          "input": " https://user@0x.?'#f\u001f",
+          "base": "http://[::1]/",
+          "standard": "https://0.0.0.0:443",
+          "urllib": "https://0x.:443"
+        },
+        {
+          "input": "http://0xC0.0Xa8.00.0x",
+          "base": "foo://host",
+          "standard": "http://192.168.0.0:80",
+          "urllib": "http://0xc0.0xa8.00.0x:80"
+        },
+        {
+          "input": "http://0xc0.052000\ud83d\ude00001",
+          "base": null,
+          "standard": "http://0xc0.xn--052000001-lb26h:80",
+          "urllib": "http://0xc0.052000\ud83d\ude00001:80"
+        },
+        {
+          "input": "sc://u@v@[::ffff:1.2.3.4]:21/a/b/c? x#%",
+          "base": "https://user:pass@example.org:8443/a/b?c#d",
+          "standard": "sc://[::ffff:102:304]:21",
+          "urllib": "sc://[::ffff:1.2.3.4]:21"
+        }
+      ],
+      "different-destination": [
+        {
+          "input": "htt://ho0x5Bst.",
+          "base": "foo://host",
+          "standard": "htt://ho0x5Bst.:None",
+          "urllib": "htt://ho0x5bst.:None"
+        },
+        {
+          "input": "file://\\/loc\t:lhost]//cat",
+          "base": "sc://h/a/b",
+          "standard": "file://None:None",
+          "urllib": "file://\\:None"
+        },
+        {
+          "input": " data://usr@\ufeff/0x/%zz#`",
+          "base": "about:blank",
+          "standard": "data://%EF%BB%BF:None",
+          "urllib": "data://\ufeff:None"
+        },
+        {
+          "input": "HTTP:///user@%e2%98%83:21/ ?##<>",
+          "base": "http://example.org/foo/bar",
+          "standard": "http://xn--n3h:21",
+          "urllib": "http://example.org:80"
+        },
+        {
+          "input": "htt..p://a\u0001b/",
+          "base": "file://host/x/y",
+          "standard": "htt..p://a%01b:None",
+          "urllib": "htt..p://a\u0001b:None"
+        }
+      ],
+      "urllib-only": [
+        {
+          "input": "irc://myserver.c|om:6999/channel?pass/wd",
+          "base": "http://example.org/foo/bar",
+          "standard": "failure (host-invalid-code-point)",
+          "urllib": "irc://myserver.c|om:6999"
+        },
+        {
+          "input": "https:\\/]u@v@[\ud800::127.0.0.01]: 80/a20b#?",
+          "base": "https://user:pass@example.org:8443/a/b?c#d",
+          "standard": "failure (IPv6-invalid-code-point)",
+          "urllib": "https://example.org:8443"
+        },
+        {
+          "input": "http://\u007fwww.google.com/foo\ud83d\ude00bar=baz#",
+          "base": null,
+          "standard": "failure (domain-to-ASCII)",
+          "urllib": "http://\u007fwww.google.com:80"
+        },
+        {
+          "input": "http://ho%2e%%23st/",
+          "base": "about:blank",
+          "standard": "failure (domain-to-ASCII)",
+          "urllib": "http://ho%2e%%23st:80"
+        },
+        {
+          "input": "htt:\r//a<b",
+          "base": "https://user:pass@example.org:8443/a/b?c#d",
+          "standard": "failure (host-invalid-code-point)",
+          "urllib": "htt://a<b:None"
+        }
+      ],
+      "standard-only": [
+        {
+          "input": "hTtPs/a%2Fb:-1/C|/#`",
+          "base": "sc://h/a/b",
+          "standard": "sc://h:None",
+          "urllib": "://None:None"
+        },
+        {
+          "input": "u@v@a\u0301.example:80/%#\u00fc",
+          "base": "foo://host",
+          "standard": "foo://host:None",
+          "urllib": "://None:None"
+        },
+        {
+          "input": "http:xample.om/",
+          "base": null,
+          "standard": "http://xample.om:80",
+          "urllib": "http://None:80"
+        },
+        {
+          "input": "blob//[v1.foo]:21/.\r/?a=b&c",
+          "base": "sc://h/a/b",
+          "standard": "sc://h:None",
+          "urllib": "://None:None"
+        },
+        {
+          "input": "https:/u@v@[::127.0.0.1]/{}`^?%##",
+          "base": "sc:opaque",
+          "standard": "https://[::7f00:1]:443",
+          "urllib": "https://None:443"
+        }
+      ],
+      "both-reject": [
+        {
+          "input": "http/09:65536/%2e/?\u00fc",
+          "base": "about:blank",
+          "standard": "failure (missing-scheme-non-relative-URL)",
+          "urllib": "://None:None"
+        },
+        {
+          "input": "http\u00fc@\u00ad: 80..#\u00fc",
+          "base": null,
+          "standard": "failure (missing-scheme-non-relative-URL)",
+          "urllib": "://None:None"
+        },
+        {
+          "input": "x\\@1.2.3.::\\x\\y?\"<>`#?",
+          "base": "sc:opaque",
+          "standard": "failure (missing-scheme-non-relative-URL)",
+          "urllib": "://None:None"
+        },
+        {
+          "input": "ws://user@\uff10\uff58\uff17\uff46.:1\u00ad21/|/?\u00fc#f",
+          "base": "http://[::1]/",
+          "standard": "failure (port-invalid)",
+          "urllib": "error (ValueError: Port could not be cast to integer value as '1\\xad21')"
+        },
+        {
+          "input": "hTtPs:\\\\user:@[1:2:3:4:5:6:7:8]: 80",
+          "base": null,
+          "standard": "failure (port-invalid)",
+          "urllib": "https://None:443"
+        }
+      ]
+    }
+  }
+}
