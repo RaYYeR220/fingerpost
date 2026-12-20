@@ -37,3 +37,6 @@ variants/
 ui-prototypes/
 *.bundle
 prof.out
+
+# Review screenshots of the playground
+playground/screenshots/

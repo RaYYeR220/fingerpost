@@ -1,0 +1,17 @@
+[
+  "__init__.py",
+  "__main__.py",
+  "_diff.py",
+  "_errors.py",
+  "_explain.py",
+  "_host.py",
+  "_idna.py",
+  "_normalize.py",
+  "_parser.py",
+  "_percent.py",
+  "_punycode.py",
+  "_record.py",
+  "_search.py",
+  "_unicode_data.py",
+  "_url.py"
+]

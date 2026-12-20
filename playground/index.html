@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fingerpost: where does this URL really go?</title>
+  <meta name="description" content="Fingerpost parses URLs exactly the way your browser does, in pure Python. Type any URL and compare your browser, Fingerpost and urllib.parse side by side.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M9 3v27M9 8h15l4 3-4 3H9M9 17h13l4 3-4 3H9' fill='none' stroke='%2317191c' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=Geist+Mono:wght@400..500&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#url-input">Skip to the URL field</a>
+
+  <header class="site-header">
+    <div class="nav">
+      <a class="wordmark" href="./" aria-label="Fingerpost playground, home">
+        <svg class="wordmark-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 3v27M9 8h15l4 3-4 3H9M9 17h13l4 3-4 3H9"/></svg>
+        Fingerpost
+      </a>
+      <nav class="nav-links" aria-label="Project">
+        <a data-repo-link="readme" href="../README.md">Run the tests yourself</a>
+        <a data-repo-link="source" href="../">Source</a>
+      </nav>
+    </div>
+    <p class="proof">
+      <span>987/987 URL cases · 284/284 setters · 2,675/2,675 IDNA cases from the standard's own test suite · 31/31 named validation errors tested</span>
+    </p>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="title">
+      <div class="hero-copy">
+        <h1 id="title">Where does this URL really go?</h1>
+        <p class="lede"><span>Fingerpost parses URLs exactly the way your browser does, in pure Python.</span> <span>Type anything — your browser checks our answer.</span></p>
+
+        <form class="probe" id="probe" autocomplete="off" novalidate>
+          <div class="field field-url">
+            <div class="field-label">
+              <label for="url-input">URL</label>
+              <span class="field-meta" id="input-length" aria-live="off"></span>
+            </div>
+            <textarea id="url-input" class="url-input" rows="1" spellcheck="false" autocapitalize="off" autocorrect="off" aria-describedby="url-hint" wrap="soft"></textarea>
+            <p class="field-hint" id="url-hint">Results update as you type. Shift+Enter adds a newline, which the standard strips.</p>
+          </div>
+          <div class="field field-base">
+            <div class="field-label">
+              <label for="base-input">Base URL</label>
+              <span class="field-meta">optional, like the second argument of <code>new URL()</code></span>
+            </div>
+            <input id="base-input" class="base-input" type="text" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="none">
+          </div>
+          <div class="probe-actions">
+            <button type="button" class="button-quiet" id="copy-link">Copy link to this case</button>
+            <span class="copy-status" id="copy-status" role="status"></span>
+          </div>
+        </form>
+      </div>
+
+      <figure class="signpost" aria-labelledby="signpost-caption">
+        <svg class="signpost-svg" viewBox="0 0 520 470" role="img" aria-labelledby="signpost-caption" aria-describedby="signpost-desc">
+          <desc id="signpost-desc"></desc>
+          <line class="pole" x1="40" y1="30" x2="40" y2="452"/>
+          <circle class="pole-cap" cx="40" cy="25" r="4"/>
+          <line class="ground" x1="10" y1="452" x2="180" y2="452"/>
+          <g class="arm" data-arm="browser" transform="translate(40 120)">
+            <g class="arm-swing">
+              <text class="arm-name" x="18" y="-27">browser</text>
+              <path class="arm-board" d="M5 -17 H384 L402 0 L384 17 H5 Z"/>
+              <text class="arm-host" x="20" y="5"></text>
+            </g>
+          </g>
+          <g class="arm" data-arm="fingerpost" transform="translate(40 232)">
+            <g class="arm-swing">
+              <text class="arm-name" x="18" y="-27">fingerpost</text>
+              <path class="arm-board" d="M5 -17 H384 L402 0 L384 17 H5 Z"/>
+              <text class="arm-host" x="20" y="5"></text>
+            </g>
+          </g>
+          <g class="arm" data-arm="urllib" transform="translate(40 344)">
+            <g class="arm-swing">
+              <text class="arm-name" x="18" y="-27">urllib.parse</text>
+              <path class="arm-board" d="M5 -17 H384 L402 0 L384 17 H5 Z"/>
+              <text class="arm-host" x="20" y="5"></text>
+            </g>
+          </g>
+        </svg>
+        <figcaption id="signpost-caption" class="signpost-caption">Each arm points where one parser sends the request. Parallel arms agree.</figcaption>
+      </figure>
+    </section>
+
+    <section class="presets" aria-labelledby="presets-title">
+      <h2 id="presets-title" class="presets-title">Try a hostile input</h2>
+      <div class="chips" id="presets"></div>
+      <p class="preset-caption" id="preset-caption"></p>
+    </section>
+
+    <section class="results" aria-labelledby="results-title">
+      <h2 id="results-title" class="visually-hidden">Results</h2>
+
+      <div class="summary" id="summary" aria-live="polite" aria-atomic="true">
+        <p class="verdict" id="verdict"></p>
+        <p class="agreement" id="agreement"></p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="compare" id="compare">
+          <caption class="visually-hidden">Every URL component as read by your browser, Fingerpost and urllib.parse. Cells that differ from Fingerpost are marked.</caption>
+          <thead>
+            <tr>
+              <th scope="col" class="col-name">Component</th>
+              <th scope="col" data-col="browser">Your browser<span class="col-meta" id="meta-browser"></span></th>
+              <th scope="col" data-col="fingerpost">Fingerpost<span class="col-meta" id="meta-fingerpost"></span></th>
+              <th scope="col" data-col="urllib">urllib.parse<span class="col-meta" id="meta-urllib"></span></th>
+            </tr>
+          </thead>
+          <tbody id="compare-body"></tbody>
+        </table>
+      </div>
+
+      <section class="errors" aria-labelledby="errors-title">
+        <h3 id="errors-title" class="section-title">Validation errors</h3>
+        <div id="errors"></div>
+      </section>
+
+      <details class="explain" id="explain">
+        <summary><span class="section-title">Explain</span><span class="explain-hint">How the standard's state machine read the input, step by step</span></summary>
+        <div class="explain-body" id="explain-body"></div>
+      </details>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p id="runtime">Python loads in this tab; nothing you type leaves your browser.</p>
+    <p><a data-repo-link="source" href="../">Fingerpost on GitHub</a> · MIT licence</p>
+  </footer>
+</body>
+</html>
