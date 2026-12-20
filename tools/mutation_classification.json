@@ -207,23 +207,23 @@
     "class": "cosmetic",
     "reason": "only changes the detail text of a validation error, never its code or index"
   },
-  "fingerpost._host.x_parse_opaque_host__mutmut_24": {
-    "class": "cosmetic",
-    "reason": "only changes the detail text of a validation error, never its code or index"
-  },
-  "fingerpost._host.x_parse_opaque_host__mutmut_31": {
-    "class": "cosmetic",
-    "reason": "only changes the detail text of a validation error, never its code or index"
-  },
-  "fingerpost._host.x_parse_opaque_host__mutmut_32": {
-    "class": "cosmetic",
-    "reason": "only changes the detail text of a validation error, never its code or index"
-  },
-  "fingerpost._host.x_parse_opaque_host__mutmut_37": {
+  "fingerpost._host.x_parse_opaque_host__mutmut_25": {
     "class": "cosmetic",
     "reason": "only changes the detail text of a validation error, never its code or index"
   },
   "fingerpost._host.x_parse_opaque_host__mutmut_5": {
+    "class": "cosmetic",
+    "reason": "only changes the detail text of a validation error, never its code or index"
+  },
+  "fingerpost._host.x_parse_opaque_host__mutmut_51": {
+    "class": "cosmetic",
+    "reason": "only changes the detail text of a validation error, never its code or index"
+  },
+  "fingerpost._host.x_parse_opaque_host__mutmut_58": {
+    "class": "cosmetic",
+    "reason": "only changes the detail text of a validation error, never its code or index"
+  },
+  "fingerpost._host.x_parse_opaque_host__mutmut_59": {
     "class": "cosmetic",
     "reason": "only changes the detail text of a validation error, never its code or index"
   },
@@ -338,6 +338,10 @@
   "fingerpost._parser.xǁBasicParserǁ_parse_host__mutmut_5": {
     "class": "cosmetic",
     "reason": "only changes the detail text of a validation error, never its code or index"
+  },
+  "fingerpost._parser.xǁBasicParserǁ_position__mutmut_1": {
+    "class": "equivalent",
+    "reason": "at index == len(input) both branches give the same original index: removed tabs/newlines are always interior (trailing ones are stripped as C0 controls), and an empty input maps to original(0) either way"
   },
   "fingerpost._parser.xǁBasicParserǁ_preprocess__mutmut_30": {
     "class": "cosmetic",

@@ -94,6 +94,7 @@ expected values in this suite are, wherever possible, **not written by us**:
 | Hypothesis properties (serialize→parse is a fixed point, only `URLParseError` escapes, ASCII output, IPv6 = RFC 5952 = Python's `ipaddress`, …) | general promises in the standard | 11 properties × 600 examples |
 | Hostile input: empty, malformed, huge (10 MB, 100,000 `../`, 5,000-digit ports), ambiguous (every IP spelling) | the standard; time bounds for linearity | see [EDGE_CASES.md](EDGE_CASES.md) |
 | The fast URL-unit regex vs the standard's predicate | exhaustive | **all 1,114,112 code points** |
+| Mutation testing (mutmut): 2,719 small edits to the parsing modules, each run against the suites | each edit must make a test fail, or be shown harmless by hand | **89.4%** caught; the other 289 are all classified: 101 equivalent, 188 change only error-message wording, **0 untested behaviour** ([`results/mutation.json`](results/mutation.json)) |
 
 ### The differential run found bugs, just not in Fingerpost
 
@@ -110,7 +111,19 @@ bundles (fixed in ada 4):
 | `drive-letter-prefix` | 117 | `new URL("file:///a:b/../x")` | `file:///a:b/x` | `file:///x`: a drive letter is exactly two code points |
 
 Each has a pinned reproducer in `tests/test_oracle_deviations.py`; anything outside these
-classes fails the suite. Reproduce the whole run with `python tools/differential.py`
+classes fails the suite.
+
+### Mutation testing found what the corpus does not reach
+
+The WPT corpus checks results, not every rule that produces them. Mutation testing changes the
+code one small edit at a time and reruns the suites; an edit nobody notices is a rule nothing
+checks. The first run caught only 81% of 2,681 edits. Every behaviour it showed unchecked (a `\`
+ending the port of a special URL, `[::1:2:3:4:5:6:7]`, a five-digit IPv6 piece, error counts past
+the cap, the exact index of every error site...) now has a test in
+[`tests/test_beyond_wpt.py`](tests/test_beyond_wpt.py) whose expected value is derived by hand
+from the cited step of the standard. Two of those tests disagreed with the parser and exposed real
+bugs, both fixed. Reproduce with `mutmut run` (Linux/macOS; config in `pyproject.toml`) and
+`python tools/mutation_report.py`. Reproduce the whole run with `python tools/differential.py`
 (numbers: [`results/differential.json`](results/differential.json)).
 
 ## Run it

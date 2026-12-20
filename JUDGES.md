@@ -10,7 +10,7 @@ python run_tests.py
 ```
 
 It creates `.venv-test/` with pinned pytest, Hypothesis and ada-url on first run, then runs about
-14,600 tests. If `node` is on your PATH, the Node.js differential tests run too; otherwise they
+14,700 tests. If `node` is on your PATH, the Node.js differential tests run too; otherwise they
 are skipped with a message.
 
 ## 2. Read the tests that matter most
@@ -22,6 +22,7 @@ are skipped with a message.
 | `tests/test_hostile.py` | Empty, malformed, huge and ambiguous input; linear-time checks; an exhaustive check over all 1,114,112 code points. |
 | `tests/test_differential.py`, `tests/test_oracle_deviations.py` | Same inputs through ada 4.1 (0 disagreements on 1,000,000) and Node.js (4 documented Node bugs, each with a reproducer). |
 | `tests/test_properties.py` | Hypothesis invariants (fixed point, only `URLParseError` escapes, RFC 5952 IPv6). |
+| `tests/test_beyond_wpt.py` | Rules the corpus never exercises, found by mutation testing; every expected value derived from a cited spec step. |
 | `tests/test_claims.py` | Every row of EDGE_CASES.md and every measured number in the README must match the code and `results/`. |
 
 ## 3. Try to break it
@@ -50,5 +51,5 @@ Wrong input fails loudly: the standard's error name, the index, and a caret unde
 | 987/987, 284/284, 2,675/2,675 WPT cases | `python run_tests.py tests/test_wpt_url.py tests/test_wpt_setters.py tests/test_wpt_hosts.py` |
 | 1,000,000 inputs, 0 disagreements with ada 4.1 | `results/differential.json`, rerun with `.venv-test/bin/python tools/differential.py` |
 | 44 of 312 web URLs go elsewhere with `urllib.parse` | `results/urllib_gap-py3.14.json`, rerun with `python tools/urllib_gap.py` |
-| Mutation score | `results/mutation.json`, rerun with `mutmut run` (config in `pyproject.toml`) |
+| 89.4% mutation score, every survivor classified (0 untested behaviour) | `results/mutation.json`; rerun with `mutmut run` (Linux/macOS, config in `pyproject.toml`), then `python tools/mutation_report.py` |
 | What is not handled | README "Honest limits" and the last table of EDGE_CASES.md |

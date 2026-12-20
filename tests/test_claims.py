@@ -85,3 +85,17 @@ def test_readme_urllib_numbers_match_results() -> None:
     assert f"{different} of the {web['total']}" in readme
     assert f"{must_fail['counts']['urllib-only']} of the {must_fail['total']}" in readme
     assert f"Python {data['python']}" in readme
+
+
+def test_readme_mutation_numbers_match_results() -> None:
+    data = _results("mutation.json")
+    totals = data["totals"]
+    by_class = data["remaining_by_class"]
+    assert isinstance(totals, dict) and isinstance(by_class, dict)
+    assert set(by_class) <= {"equivalent", "cosmetic"}, "an unexplained surviving mutant"
+    readme = _readme()
+    assert f"{_fmt(totals['total'])} small edits" in readme
+    assert f"**{data['score_percent']}%** caught" in readme
+    remaining = sum(by_class.values())
+    assert (f"the other {remaining} are all classified: {by_class['equivalent']} equivalent, "
+            f"{by_class['cosmetic']} change only error-message wording") in readme

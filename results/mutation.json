@@ -1,0 +1,2939 @@
+{
+  "tool": "mutmut",
+  "mutmut_version": "3.10.0",
+  "date": "2026-12-20",
+  "mutated_modules": [
+    "src/fingerpost/_parser.py",
+    "src/fingerpost/_host.py",
+    "src/fingerpost/_percent.py",
+    "src/fingerpost/_record.py",
+    "src/fingerpost/_url.py",
+    "src/fingerpost/_search.py"
+  ],
+  "test_selection": [
+    "tests/test_wpt_url.py",
+    "tests/test_wpt_setters.py",
+    "tests/test_wpt_hosts.py",
+    "tests/test_validation_errors.py",
+    "tests/test_hostile.py",
+    "tests/test_search_params.py",
+    "tests/test_beyond_wpt.py",
+    "tests/test_cli.py",
+    "tests/test_oracle_deviations.py",
+    "tests/test_docs.py",
+    "tests/test_api_contract.py"
+  ],
+  "pytest_args": [
+    "-m",
+    "not slow",
+    "-p",
+    "no:cacheprovider"
+  ],
+  "totals": {
+    "killed": 2372,
+    "timeout": 58,
+    "survived": 288,
+    "no_tests": 1,
+    "total": 2719
+  },
+  "score_percent": 89.4,
+  "score_formula": "(killed + timeout) / (total - no_tests)",
+  "remaining_by_class": {
+    "equivalent": 101,
+    "cosmetic": 188
+  },
+  "remaining": [
+    {
+      "name": "fingerpost._host.x__at_start__mutmut_3",
+      "status": "survived",
+      "diff": [
+        "-        report(code, 0, detail)",
+        "+        report(code, 0, None)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._host.x__compressed_piece_index__mutmut_1",
+      "status": "survived",
+      "diff": [
+        "-    longest_index: int | None = None",
+        "+    longest_index: int | None = \"\""
+      ],
+      "class": "equivalent",
+      "reason": "\"\" is never equal to a piece index, exactly like None"
+    },
+    {
+      "name": "fingerpost._host.x_ends_in_a_number__mutmut_9",
+      "status": "survived",
+      "diff": [
+        "-    if parts[-1] == \"\" and len(parts) > 1:",
+        "+    if parts[-1] == \"\" and len(parts) >= 1:"
+      ],
+      "class": "equivalent",
+      "reason": "the last part is empty with a single part only for the empty string, and the host parser never passes an empty domain"
+    },
+    {
+      "name": "fingerpost._host.x_is_url_code_point__mutmut_1",
+      "status": "survived",
+      "diff": [
+        "-    if ch < \"\\x80\":",
+        "+    if ch <= \"\\x80\":"
+      ],
+      "class": "equivalent",
+      "reason": "U+0080 is not a URL code point by either branch (not an ASCII URL code point; below U+00A0)"
+    },
+    {
+      "name": "fingerpost._host.x_parse_host__mutmut_100",
+      "status": "survived",
+      "diff": [
+        "-            report(\"IPv4-non-ASCII-input\", 0, \"\")",
+        "+            report(\"IPv4-non-ASCII-input\", 0, \"XXXX\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._host.x_parse_host__mutmut_31",
+      "status": "survived",
+      "diff": [
+        "-    assert text, \"the URL parser never asks for an empty non-opaque host\"",
+        "+    assert text, \"XXthe URL parser never asks for an empty non-opaque hostXX\""
+      ],
+      "class": "equivalent",
+      "reason": "only changes the message of an assertion that cannot fail: the host state fails with host-missing, and the file host state uses the empty host, before an empty domain could reach the host parser"
+    },
+    {
+      "name": "fingerpost._host.x_parse_host__mutmut_32",
+      "status": "survived",
+      "diff": [
+        "-    assert text, \"the URL parser never asks for an empty non-opaque host\"",
+        "+    assert text, \"the url parser never asks for an empty non-opaque host\""
+      ],
+      "class": "equivalent",
+      "reason": "only changes the message of an assertion that cannot fail: the host state fails with host-missing, and the file host state uses the empty host, before an empty domain could reach the host parser"
+    },
+    {
+      "name": "fingerpost._host.x_parse_host__mutmut_33",
+      "status": "survived",
+      "diff": [
+        "-    assert text, \"the URL parser never asks for an empty non-opaque host\"",
+        "+    assert text, \"THE URL PARSER NEVER ASKS FOR AN EMPTY NON-OPAQUE HOST\""
+      ],
+      "class": "equivalent",
+      "reason": "only changes the message of an assertion that cannot fail: the host state fails with host-missing, and the file host state uses the empty host, before an empty domain could reach the host parser"
+    },
+    {
+      "name": "fingerpost._host.x_parse_host__mutmut_41",
+      "status": "survived",
+      "diff": [
+        "-        report(\"domain-percent-encoded\", first_escape, \"\")",
+        "+        report(\"domain-percent-encoded\", first_escape, None)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._host.x_parse_host__mutmut_47",
+      "status": "survived",
+      "diff": [
+        "-        report(\"domain-percent-encoded\", first_escape, \"\")",
+        "+        report(\"domain-percent-encoded\", first_escape, \"XXXX\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._host.x_parse_host__mutmut_55",
+      "status": "survived",
+      "diff": [
+        "-    domain = percent_decode_string(text).decode(\"utf-8\", \"replace\")",
+        "+    domain = percent_decode_string(text).decode(\"UTF-8\", \"replace\")"
+      ],
+      "class": "equivalent",
+      "reason": "codec names are case-insensitive in Python: 'UTF-8' is the same codec as 'utf-8'"
+    },
+    {
+      "name": "fingerpost._host.x_parse_host__mutmut_60",
+      "status": "survived",
+      "diff": [
+        "-        ascii_domain, strict_codes = domain_parser(domain, be_strict=False)",
+        "+        ascii_domain, strict_codes = domain_parser(domain, be_strict=None)"
+      ],
+      "class": "equivalent",
+      "reason": "be_strict defaults to False and is only tested for truth, so None or the default behave like False"
+    },
+    {
+      "name": "fingerpost._host.x_parse_host__mutmut_62",
+      "status": "survived",
+      "diff": [
+        "-        ascii_domain, strict_codes = domain_parser(domain, be_strict=False)",
+        "+        ascii_domain, strict_codes = domain_parser(domain, )"
+      ],
+      "class": "equivalent",
+      "reason": "be_strict defaults to False and is only tested for truth, so None or the default behave like False"
+    },
+    {
+      "name": "fingerpost._host.x_parse_host__mutmut_75",
+      "status": "survived",
+      "diff": [
+        "-        raise HostFailure(\"domain-to-ASCII\", 0, \" \".join(exc.codes)) from None",
+        "+        raise HostFailure(\"domain-to-ASCII\", 0, \"XX XX\".join(exc.codes)) from None"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._host.x_parse_host__mutmut_78",
+      "status": "survived",
+      "diff": [
+        "-        report(\"domain-to-ASCII\", 0, \" \".join(strict_codes))",
+        "+        report(\"domain-to-ASCII\", 0, None)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._host.x_parse_host__mutmut_87",
+      "status": "survived",
+      "diff": [
+        "-        report(\"domain-to-ASCII\", 0, \" \".join(strict_codes))",
+        "+        report(\"domain-to-ASCII\", 0, \"XX XX\".join(strict_codes))"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._host.x_parse_host__mutmut_9",
+      "status": "survived",
+      "diff": [
+        "-            raise HostFailure(\"IPv6-unclosed\", 0)",
+        "+            raise HostFailure(\"IPv6-unclosed\", )"
+      ],
+      "class": "equivalent",
+      "reason": "the default offset is 0, the value it replaces"
+    },
+    {
+      "name": "fingerpost._host.x_parse_host__mutmut_92",
+      "status": "survived",
+      "diff": [
+        "-            report(\"IPv4-non-ASCII-input\", 0, \"\")",
+        "+            report(\"IPv4-non-ASCII-input\", 0, None)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._host.x_parse_ipv4__mutmut_10",
+      "status": "survived",
+      "diff": [
+        "-        report(\"IPv4-empty-part\", len(text) - 1, \"\")",
+        "+        report(\"IPv4-empty-part\", len(text) - 1, None)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._host.x_parse_ipv4__mutmut_108",
+      "status": "survived",
+      "diff": [
+        "-            raise HostFailure(\"IPv4-out-of-range-part\", where, \"last part too large\")",
+        "+            raise HostFailure(\"IPv4-out-of-range-part\", where, None)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._host.x_parse_ipv4__mutmut_111",
+      "status": "survived",
+      "diff": [
+        "-            raise HostFailure(\"IPv4-out-of-range-part\", where, \"last part too large\")",
+        "+            raise HostFailure(\"IPv4-out-of-range-part\", where, )"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._host.x_parse_ipv4__mutmut_115",
+      "status": "survived",
+      "diff": [
+        "-            raise HostFailure(\"IPv4-out-of-range-part\", where, \"last part too large\")",
+        "+            raise HostFailure(\"IPv4-out-of-range-part\", where, \"XXlast part too largeXX\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._host.x_parse_ipv4__mutmut_116",
+      "status": "survived",
+      "diff": [
+        "-            raise HostFailure(\"IPv4-out-of-range-part\", where, \"last part too large\")",
+        "+            raise HostFailure(\"IPv4-out-of-range-part\", where, \"LAST PART TOO LARGE\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._host.x_parse_ipv4__mutmut_119",
+      "status": "survived",
+      "diff": [
+        "-        report(\"IPv4-out-of-range-part\", where, \"\")",
+        "+        report(\"IPv4-out-of-range-part\", where, None)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._host.x_parse_ipv4__mutmut_126",
+      "status": "survived",
+      "diff": [
+        "-        report(\"IPv4-out-of-range-part\", where, \"\")",
+        "+        report(\"IPv4-out-of-range-part\", where, \"XXXX\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._host.x_parse_ipv4__mutmut_19",
+      "status": "survived",
+      "diff": [
+        "-        report(\"IPv4-empty-part\", len(text) - 1, \"\")",
+        "+        report(\"IPv4-empty-part\", len(text) - 1, \"XXXX\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._host.x_parse_ipv4__mutmut_20",
+      "status": "survived",
+      "diff": [
+        "-        if len(parts) > 1:",
+        "+        if len(parts) >= 1:"
+      ],
+      "class": "equivalent",
+      "reason": "the host is never empty, so an empty last part always comes with at least 2 parts"
+    },
+    {
+      "name": "fingerpost._host.x_parse_ipv4__mutmut_26",
+      "status": "survived",
+      "diff": [
+        "-        report(\"IPv4-too-few-parts\", 0, f\"{len(parts)} parts\")",
+        "+        report(\"IPv4-too-few-parts\", 0, None)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._host.x_parse_ipv4__mutmut_38",
+      "status": "survived",
+      "diff": [
+        "-        raise HostFailure(\"IPv4-too-many-parts\", 0, f\"{len(parts)} parts\")",
+        "+        raise HostFailure(\"IPv4-too-many-parts\", 0, None)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._host.x_parse_ipv4__mutmut_41",
+      "status": "survived",
+      "diff": [
+        "-        raise HostFailure(\"IPv4-too-many-parts\", 0, f\"{len(parts)} parts\")",
+        "+        raise HostFailure(\"IPv4-too-many-parts\", 0, )"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._host.x_parse_ipv4__mutmut_55",
+      "status": "survived",
+      "diff": [
+        "-            raise HostFailure(\"IPv4-non-numeric-part\", offset, repr(part))",
+        "+            raise HostFailure(\"IPv4-non-numeric-part\", offset, None)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._host.x_parse_ipv4__mutmut_58",
+      "status": "survived",
+      "diff": [
+        "-            raise HostFailure(\"IPv4-non-numeric-part\", offset, repr(part))",
+        "+            raise HostFailure(\"IPv4-non-numeric-part\", offset, )"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._host.x_parse_ipv4__mutmut_62",
+      "status": "survived",
+      "diff": [
+        "-            raise HostFailure(\"IPv4-non-numeric-part\", offset, repr(part))",
+        "+            raise HostFailure(\"IPv4-non-numeric-part\", offset, repr(None))"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._host.x_parse_ipv4__mutmut_66",
+      "status": "survived",
+      "diff": [
+        "-            report(\"IPv4-non-decimal-part\", offset, part)",
+        "+            report(\"IPv4-non-decimal-part\", offset, None)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._host.x_parse_ipv4__mutmut_91",
+      "status": "survived",
+      "diff": [
+        "-            raise HostFailure(\"IPv4-out-of-range-part\", where, \"\")",
+        "+            raise HostFailure(\"IPv4-out-of-range-part\", where, None)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._host.x_parse_ipv4__mutmut_94",
+      "status": "survived",
+      "diff": [
+        "-            raise HostFailure(\"IPv4-out-of-range-part\", where, \"\")",
+        "+            raise HostFailure(\"IPv4-out-of-range-part\", where, )"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._host.x_parse_ipv4__mutmut_98",
+      "status": "survived",
+      "diff": [
+        "-            raise HostFailure(\"IPv4-out-of-range-part\", where, \"\")",
+        "+            raise HostFailure(\"IPv4-out-of-range-part\", where, \"XXXX\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._host.x_parse_ipv4_number__mutmut_13",
+      "status": "survived",
+      "diff": [
+        "-    if len(text) >= 2 and text[:2] in (\"0x\", \"0X\"):",
+        "+    if len(text) >= 2 and text[:2] in (\"0x\", \"XX0XXX\"):"
+      ],
+      "class": "equivalent",
+      "reason": "the IPv4 number parser only sees the domain parser's output, which UTS #46 has lowercased, so the prefix \"0X\" never occurs"
+    },
+    {
+      "name": "fingerpost._host.x_parse_ipv4_number__mutmut_14",
+      "status": "survived",
+      "diff": [
+        "-    if len(text) >= 2 and text[:2] in (\"0x\", \"0X\"):",
+        "+    if len(text) >= 2 and text[:2] in (\"0x\", \"0x\"):"
+      ],
+      "class": "equivalent",
+      "reason": "the IPv4 number parser only sees the domain parser's output, which UTS #46 has lowercased, so the prefix \"0X\" never occurs"
+    },
+    {
+      "name": "fingerpost._host.x_parse_ipv4_number__mutmut_38",
+      "status": "survived",
+      "diff": [
+        "-    significant = text.lstrip(\"0\")",
+        "+    significant = text.lstrip(\"XX0XX\")"
+      ],
+      "class": "equivalent",
+      "reason": "the text holds only radix digits at this point, never 'X'"
+    },
+    {
+      "name": "fingerpost._host.x_parse_ipv4_number__mutmut_39",
+      "status": "survived",
+      "diff": [
+        "-    if len(significant) > _MAX_SIGNIFICANT_DIGITS:",
+        "+    if len(significant) >= _MAX_SIGNIFICANT_DIGITS:"
+      ],
+      "class": "equivalent",
+      "reason": "a part with 40 significant digits is far above 2**32 whether it is converted or replaced by the sentinel; both fail every range check the same way"
+    },
+    {
+      "name": "fingerpost._host.x_parse_ipv4_number__mutmut_4",
+      "status": "survived",
+      "diff": [
+        "-    non_decimal = False",
+        "+    non_decimal = None"
+      ],
+      "class": "equivalent",
+      "reason": "callers only test the flag's truth value; None is falsy like False"
+    },
+    {
+      "name": "fingerpost._host.x_parse_ipv6__mutmut_1",
+      "status": "survived",
+      "diff": [
+        "-def parse_ipv6(text: str, report: Reporter, offset: int = 0) -> tuple[",
+        "+def parse_ipv6(text: str, report: Reporter, offset: int = 1) -> tuple["
+      ],
+      "class": "equivalent",
+      "reason": "the only caller passes offset=1"
+    },
+    {
+      "name": "fingerpost._host.x_parse_ipv6__mutmut_196",
+      "status": "survived",
+      "diff": [
+        "-            report(\"IPv6-piece-leading-zero\", offset + piece_start, \"\")",
+        "+            report(\"IPv6-piece-leading-zero\", offset + piece_start, None)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._host.x_parse_ipv6__mutmut_204",
+      "status": "survived",
+      "diff": [
+        "-            report(\"IPv6-piece-leading-zero\", offset + piece_start, \"\")",
+        "+            report(\"IPv6-piece-leading-zero\", offset + piece_start, \"XXXX\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._host.x_parse_ipv6__mutmut_216",
+      "status": "survived",
+      "diff": [
+        "-        while piece_index != 0 and swaps > 0:",
+        "+        while piece_index != 1 and swaps > 0:"
+      ],
+      "class": "equivalent",
+      "reason": "the swap at pieceIndex 1 needs swaps = 7, i.e. compress = 1, and then swaps address[1] with itself"
+    },
+    {
+      "name": "fingerpost._host.x_parse_ipv6__mutmut_217",
+      "status": "survived",
+      "diff": [
+        "-        while piece_index != 0 and swaps > 0:",
+        "+        while piece_index != 0 and swaps >= 0:"
+      ],
+      "class": "equivalent",
+      "reason": "the extra swap exchanges address[pieceIndex] and address[compress - 1], both inside the run of zero pieces"
+    },
+    {
+      "name": "fingerpost._host.x_parse_ipv6__mutmut_36",
+      "status": "survived",
+      "diff": [
+        "-        pointer += 2",
+        "+        pointer = 2"
+      ],
+      "class": "equivalent",
+      "reason": "pointer is 0 at that point, so = 2 equals += 2"
+    },
+    {
+      "name": "fingerpost._host.x_parse_ipv6__mutmut_39",
+      "status": "survived",
+      "diff": [
+        "-        piece_index += 1",
+        "+        piece_index = 1"
+      ],
+      "class": "equivalent",
+      "reason": "pieceIndex is 0 at that point, so = 1 equals += 1"
+    },
+    {
+      "name": "fingerpost._host.x_parse_ipv6__mutmut_5",
+      "status": "survived",
+      "diff": [
+        "-    address = [0] * 8",
+        "+    address = [0] * 9"
+      ],
+      "class": "equivalent",
+      "reason": "a ninth slot is never written past index 7 nor returned"
+    },
+    {
+      "name": "fingerpost._host.x_parse_ipv6__mutmut_80",
+      "status": "survived",
+      "diff": [
+        "-            value = value * 0x10 + int(text[pointer], 16)",
+        "+            value = value * 0x10 + int(text[pointer], 17)"
+      ],
+      "class": "equivalent",
+      "reason": "every ASCII hex digit has the same value in base 17 as in base 16"
+    },
+    {
+      "name": "fingerpost._host.x_parse_opaque_host__mutmut_11",
+      "status": "survived",
+      "diff": [
+        "-            raise HostFailure(\"host-invalid-code-point\", i, repr(ch))",
+        "+            raise HostFailure(\"host-invalid-code-point\", i, repr(None))"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._host.x_parse_opaque_host__mutmut_25",
+      "status": "survived",
+      "diff": [
+        "-        report(\"invalid-URL-unit\", bad_unit, f\"U+{ord(text[bad_unit]):04X}\")",
+        "+        report(\"invalid-URL-unit\", bad_unit, None)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._host.x_parse_opaque_host__mutmut_5",
+      "status": "survived",
+      "diff": [
+        "-            raise HostFailure(\"host-invalid-code-point\", i, repr(ch))",
+        "+            raise HostFailure(\"host-invalid-code-point\", i, None)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._host.x_parse_opaque_host__mutmut_51",
+      "status": "survived",
+      "diff": [
+        "-        report(\"invalid-URL-unit\", bad_percent, \"'%' not followed by two hex digits\")",
+        "+        report(\"invalid-URL-unit\", bad_percent, None)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._host.x_parse_opaque_host__mutmut_58",
+      "status": "survived",
+      "diff": [
+        "-        report(\"invalid-URL-unit\", bad_percent, \"'%' not followed by two hex digits\")",
+        "+        report(\"invalid-URL-unit\", bad_percent, \"XX'%' not followed by two hex digitsXX\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._host.x_parse_opaque_host__mutmut_59",
+      "status": "survived",
+      "diff": [
+        "-        report(\"invalid-URL-unit\", bad_percent, \"'%' not followed by two hex digits\")",
+        "+        report(\"invalid-URL-unit\", bad_percent, \"'%' NOT FOLLOWED BY TWO HEX DIGITS\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._host.x_parse_opaque_host__mutmut_8",
+      "status": "survived",
+      "diff": [
+        "-            raise HostFailure(\"host-invalid-code-point\", i, repr(ch))",
+        "+            raise HostFailure(\"host-invalid-code-point\", i, )"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._host.x_serialize_ipv6__mutmut_11",
+      "status": "survived",
+      "diff": [
+        "-        ignore0 = False",
+        "+        ignore0 = None"
+      ],
+      "class": "equivalent",
+      "reason": "ignore0 is only tested for truth; None is falsy like False"
+    },
+    {
+      "name": "fingerpost._host.x_serialize_ipv6__mutmut_4",
+      "status": "survived",
+      "diff": [
+        "-    ignore0 = False",
+        "+    ignore0 = None"
+      ],
+      "class": "equivalent",
+      "reason": "ignore0 is only tested for truth; None is falsy like False"
+    },
+    {
+      "name": "fingerpost._host.xǁHostFailureǁ__init____mutmut_1",
+      "status": "survived",
+      "diff": [
+        "-def __init__(self, code: str, offset: int = 0, detail: str = \"\") -> None:",
+        "+def __init__(self, code: str, offset: int = 1, detail: str = \"\") -> None:"
+      ],
+      "class": "equivalent",
+      "reason": "every HostFailure is raised with an explicit offset"
+    },
+    {
+      "name": "fingerpost._host.xǁHostFailureǁ__init____mutmut_2",
+      "status": "survived",
+      "diff": [
+        "-def __init__(self, code: str, offset: int = 0, detail: str = \"\") -> None:",
+        "+def __init__(self, code: str, offset: int = 0, detail: str = \"XXXX\") -> None:"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._host.xǁHostFailureǁ__init____mutmut_3",
+      "status": "survived",
+      "diff": [
+        "-    super().__init__(code)",
+        "+    super().__init__(None)"
+      ],
+      "class": "equivalent",
+      "reason": "HostFailure never leaves the package: the URL parser catches it and records .code/.offset/.detail, so its message is never seen"
+    },
+    {
+      "name": "fingerpost._parser.x__describe_host__mutmut_1",
+      "status": "survived",
+      "diff": [
+        "-    if host is None:",
+        "+    if host is not None:"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the text of an explain note (the function only formats hosts for notes; it is never given None)"
+    },
+    {
+      "name": "fingerpost._parser.x__describe_host__mutmut_2",
+      "status": "survived",
+      "diff": [
+        "-        return \"null\"",
+        "+        return \"XXnullXX\""
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the text of an explain note (the function only formats hosts for notes; it is never given None)"
+    },
+    {
+      "name": "fingerpost._parser.x__describe_host__mutmut_3",
+      "status": "survived",
+      "diff": [
+        "-        return \"null\"",
+        "+        return \"NULL\""
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the text of an explain note (the function only formats hosts for notes; it is never given None)"
+    },
+    {
+      "name": "fingerpost._parser.x__is_double_dot__mutmut_3",
+      "status": "survived",
+      "diff": [
+        "-    return len(segment) <= 6 and segment.lower() in _DOUBLE_DOT",
+        "+    return len(segment) <= 7 and segment.lower() in _DOUBLE_DOT"
+      ],
+      "class": "equivalent",
+      "reason": "the length check is a fast path: every member of the double-dot set has length <= 6"
+    },
+    {
+      "name": "fingerpost._parser.x__is_single_dot__mutmut_3",
+      "status": "survived",
+      "diff": [
+        "-    return len(segment) <= 3 and segment.lower() in _SINGLE_DOT",
+        "+    return len(segment) <= 4 and segment.lower() in _SINGLE_DOT"
+      ],
+      "class": "equivalent",
+      "reason": "the length check is a fast path: every member of {'.', '%2e'} has length <= 3"
+    },
+    {
+      "name": "fingerpost._parser.x_try_parse_record__mutmut_2",
+      "status": "survived",
+      "diff": [
+        "-        return parse_record(text, base).url",
+        "+        return parse_record(text, None).url"
+      ],
+      "class": "equivalent",
+      "reason": "the only caller (blob: origins) passes no base"
+    },
+    {
+      "name": "fingerpost._parser.x_try_parse_record__mutmut_4",
+      "status": "survived",
+      "diff": [
+        "-        return parse_record(text, base).url",
+        "+        return parse_record(text, ).url"
+      ],
+      "class": "equivalent",
+      "reason": "the only caller (blob: origins) passes no base"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁ__init____mutmut_21",
+      "status": "survived",
+      "diff": [
+        "-    self.at_sign_seen = False",
+        "+    self.at_sign_seen = None"
+      ],
+      "class": "equivalent",
+      "reason": "the flag is only tested for truth; None is falsy like False"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁ__init____mutmut_23",
+      "status": "survived",
+      "diff": [
+        "-    self.inside_brackets = False",
+        "+    self.inside_brackets = None"
+      ],
+      "class": "equivalent",
+      "reason": "the flag is only tested for truth; None is falsy like False"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁ__init____mutmut_25",
+      "status": "survived",
+      "diff": [
+        "-    self.password_token_seen = False",
+        "+    self.password_token_seen = None"
+      ],
+      "class": "equivalent",
+      "reason": "the flag is only tested for truth; None is falsy like False"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁ_check_url_units__mutmut_11",
+      "status": "survived",
+      "diff": [
+        "-    percents = ((i, \"'%' not followed by two hex digits\")",
+        "+    percents = ((i, \"XX'%' not followed by two hex digitsXX\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁ_check_url_units__mutmut_12",
+      "status": "survived",
+      "diff": [
+        "-    percents = ((i, \"'%' not followed by two hex digits\")",
+        "+    percents = ((i, \"'%' NOT FOLLOWED BY TWO HEX DIGITS\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁ_check_url_units__mutmut_21",
+      "status": "survived",
+      "diff": [
+        "-        if len(self.errors) >= MAX_RECORDED_ERRORS:",
+        "+        if len(self.errors) > MAX_RECORDED_ERRORS:"
+      ],
+      "class": "equivalent",
+      "reason": "at exactly 1,000 errors the mutant calls error(), whose _record() applies the same cap and counts the error as dropped, so the list and the count are the same"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁ_check_url_units__mutmut_26",
+      "status": "survived",
+      "diff": [
+        "-            self.error(\"invalid-URL-unit\", detail, at=position)",
+        "+            self.error(\"invalid-URL-unit\", None, at=position)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁ_check_url_units__mutmut_29",
+      "status": "survived",
+      "diff": [
+        "-            self.error(\"invalid-URL-unit\", detail, at=position)",
+        "+            self.error(\"invalid-URL-unit\", at=position)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁ_emit__mutmut_23",
+      "status": "survived",
+      "diff": [
+        "-    tracer(TraceStep(state, position, consumed, tuple(self._notes)))",
+        "+    tracer(TraceStep(state, position, consumed, ))"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the text of an explain note"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁ_emit__mutmut_3",
+      "status": "survived",
+      "diff": [
+        "-        consumed: str | None = None",
+        "+        consumed: str | None = \"\""
+      ],
+      "class": "equivalent",
+      "reason": "TraceStep is internal; explain() merges steps with `consumed or \"\"`, so None and \"\" give the same row"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁ_emit__mutmut_8",
+      "status": "survived",
+      "diff": [
+        "-        consumed = \"\"  # the code point will be read again by the next state",
+        "+        consumed = None  # the code point will be read again by the next state"
+      ],
+      "class": "equivalent",
+      "reason": "TraceStep is internal; explain() merges steps with `consumed or \"\"`, so None and \"\" give the same row"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁ_flush_userinfo__mutmut_1",
+      "status": "survived",
+      "diff": [
+        "-        self.url.username += \"\".join(self._username)",
+        "+        self.url.username = \"\".join(self._username)"
+      ],
+      "class": "equivalent",
+      "reason": "the URL's username and password are still empty when the authority state flushes them: the record is new, the authority state runs once per parse, and no setter enters it"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁ_flush_userinfo__mutmut_5",
+      "status": "survived",
+      "diff": [
+        "-        self.url.password += \"\".join(self._password)",
+        "+        self.url.password = \"\".join(self._password)"
+      ],
+      "class": "equivalent",
+      "reason": "the URL's username and password are still empty when the authority state flushes them: the record is new, the authority state runs once per parse, and no setter enters it"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁ_parse_host__mutmut_2",
+      "status": "survived",
+      "diff": [
+        "-        self.error(code, detail, at=start + offset)",
+        "+        self.error(code, None, at=start + offset)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁ_parse_host__mutmut_5",
+      "status": "survived",
+      "diff": [
+        "-        self.error(code, detail, at=start + offset)",
+        "+        self.error(code, at=start + offset)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁ_position__mutmut_1",
+      "status": "survived",
+      "diff": [
+        "-    if index >= len(self.input):",
+        "+    if index > len(self.input):"
+      ],
+      "class": "equivalent",
+      "reason": "at index == len(input) both branches give the same original index: removed tabs/newlines are always interior (trailing ones are stripped as C0 controls), and an empty input maps to original(0) either way"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁ_preprocess__mutmut_30",
+      "status": "survived",
+      "diff": [
+        "-                                         \"leading or trailing C0 control or space\"))",
+        "+                                         None))"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁ_preprocess__mutmut_33",
+      "status": "survived",
+      "diff": [
+        "-                                         \"leading or trailing C0 control or space\"))",
+        "+                                         ))"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁ_preprocess__mutmut_37",
+      "status": "survived",
+      "diff": [
+        "-                                         \"leading or trailing C0 control or space\"))",
+        "+                                         \"XXleading or trailing C0 control or spaceXX\"))"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁ_preprocess__mutmut_38",
+      "status": "survived",
+      "diff": [
+        "-                                         \"leading or trailing C0 control or space\"))",
+        "+                                         \"leading or trailing c0 control or space\"))"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁ_preprocess__mutmut_39",
+      "status": "survived",
+      "diff": [
+        "-                                         \"leading or trailing C0 control or space\"))",
+        "+                                         \"LEADING OR TRAILING C0 CONTROL OR SPACE\"))"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁ_preprocess__mutmut_42",
+      "status": "survived",
+      "diff": [
+        "-    core = text[lead:end] if (lead or end < len(text)) else text",
+        "+    core = text[lead:end] if (lead or end < len(text)) or True else text"
+      ],
+      "class": "equivalent",
+      "reason": "text[lead:end] with lead = 0 and end = len(text) is text itself; the condition only avoids copying it"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁ_preprocess__mutmut_44",
+      "status": "survived",
+      "diff": [
+        "-    core = text[lead:end] if (lead or end < len(text)) else text",
+        "+    core = text[lead:end] if (lead or end <= len(text)) else text"
+      ],
+      "class": "equivalent",
+      "reason": "text[lead:end] with lead = 0 and end = len(text) is text itself; the condition only avoids copying it"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁ_preprocess__mutmut_60",
+      "status": "survived",
+      "diff": [
+        "-                                     \"ASCII tab or newline\"))",
+        "+                                     None))"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁ_preprocess__mutmut_63",
+      "status": "survived",
+      "diff": [
+        "-                                     \"ASCII tab or newline\"))",
+        "+                                     ))"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁ_preprocess__mutmut_69",
+      "status": "survived",
+      "diff": [
+        "-                                     \"ASCII tab or newline\"))",
+        "+                                     \"XXASCII tab or newlineXX\"))"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁ_preprocess__mutmut_70",
+      "status": "survived",
+      "diff": [
+        "-                                     \"ASCII tab or newline\"))",
+        "+                                     \"ascii tab or newline\"))"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁ_preprocess__mutmut_71",
+      "status": "survived",
+      "diff": [
+        "-                                     \"ASCII tab or newline\"))",
+        "+                                     \"ASCII TAB OR NEWLINE\"))"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁ_take_host_run__mutmut_20",
+      "status": "survived",
+      "diff": [
+        "-            self.inside_brackets = False",
+        "+            self.inside_brackets = None"
+      ],
+      "class": "equivalent",
+      "reason": "insideBrackets is only tested for truth; None is falsy like False"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁ_take_host_run__mutmut_32",
+      "status": "survived",
+      "diff": [
+        "-    self.buffer += text[start:end]",
+        "+    self.buffer = text[start:end]"
+      ],
+      "class": "equivalent",
+      "reason": "buffer is empty whenever this state's run starts (one run reaches the next delimiter, which flushes buffer), so = and += give the same buffer"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁauthority_state__mutmut_39",
+      "status": "survived",
+      "diff": [
+        "-        self.note(\"'@' seen: everything before it is credentials, not the host\")",
+        "+        self.note(None)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the text of an explain note"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁauthority_state__mutmut_40",
+      "status": "survived",
+      "diff": [
+        "-        self.note(\"'@' seen: everything before it is credentials, not the host\")",
+        "+        self.note(\"XX'@' seen: everything before it is credentials, not the hostXX\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the text of an explain note"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁauthority_state__mutmut_41",
+      "status": "survived",
+      "diff": [
+        "-        self.note(\"'@' seen: everything before it is credentials, not the host\")",
+        "+        self.note(\"'@' SEEN: EVERYTHING BEFORE IT IS CREDENTIALS, NOT THE HOST\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the text of an explain note"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁauthority_state__mutmut_55",
+      "status": "survived",
+      "diff": [
+        "-            raise self.fail(\"host-missing\", \"nothing between '@' and the end of the authority\")",
+        "+            raise self.fail(\"host-missing\", None)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁauthority_state__mutmut_57",
+      "status": "survived",
+      "diff": [
+        "-            raise self.fail(\"host-missing\", \"nothing between '@' and the end of the authority\")",
+        "+            raise self.fail(\"host-missing\", )"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁauthority_state__mutmut_60",
+      "status": "survived",
+      "diff": [
+        "-            raise self.fail(\"host-missing\", \"nothing between '@' and the end of the authority\")",
+        "+            raise self.fail(\"host-missing\", \"XXnothing between '@' and the end of the authorityXX\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁauthority_state__mutmut_61",
+      "status": "survived",
+      "diff": [
+        "-            raise self.fail(\"host-missing\", \"nothing between '@' and the end of the authority\")",
+        "+            raise self.fail(\"host-missing\", \"NOTHING BETWEEN '@' AND THE END OF THE AUTHORITY\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁauthority_state__mutmut_62",
+      "status": "survived",
+      "diff": [
+        "-        if self.buffer and self.tracer is not None:",
+        "+        if self.buffer or self.tracer is not None:"
+      ],
+      "class": "cosmetic",
+      "reason": "this condition only decides whether an explain note is built (note() itself ignores notes when nothing is tracing)"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁauthority_state__mutmut_63",
+      "status": "survived",
+      "diff": [
+        "-        if self.buffer and self.tracer is not None:",
+        "+        if self.buffer and self.tracer is None:"
+      ],
+      "class": "cosmetic",
+      "reason": "this condition only decides whether an explain note is built (note() itself ignores notes when nothing is tracing)"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁauthority_state__mutmut_64",
+      "status": "survived",
+      "diff": [
+        "-            self.note(f\"end of authority: rewind and read {self.buffer!r} again \"",
+        "-                      \"as host (and port)\")",
+        "+            self.note(None)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the text of an explain note"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁauthority_state__mutmut_65",
+      "status": "survived",
+      "diff": [
+        "-                      \"as host (and port)\")",
+        "+                      \"XXas host (and port)XX\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the text of an explain note"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁauthority_state__mutmut_66",
+      "status": "survived",
+      "diff": [
+        "-                      \"as host (and port)\")",
+        "+                      \"AS HOST (AND PORT)\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the text of an explain note"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁauthority_state__mutmut_76",
+      "status": "survived",
+      "diff": [
+        "-        self.buffer += self.input[start:end]",
+        "+        self.buffer = self.input[start:end]"
+      ],
+      "class": "equivalent",
+      "reason": "buffer is empty whenever this state's run starts (one run reaches the next delimiter, which flushes buffer), so = and += give the same buffer"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁerror__mutmut_1",
+      "status": "survived",
+      "diff": [
+        "-def error(self, code: str, detail: str = \"\", at: int | None = None) -> None:",
+        "+def error(self, code: str, detail: str = \"XXXX\", at: int | None = None) -> None:"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁerror__mutmut_5",
+      "status": "survived",
+      "diff": [
+        "-                                 detail))",
+        "+                                 None))"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁerror__mutmut_8",
+      "status": "survived",
+      "diff": [
+        "-                                 detail))",
+        "+                                 ))"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁfail__mutmut_1",
+      "status": "survived",
+      "diff": [
+        "-def fail(self, code: str, detail: str = \"\", at: int | None = None) -> ParseFailure:",
+        "+def fail(self, code: str, detail: str = \"XXXX\", at: int | None = None) -> ParseFailure:"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁfile_host_state__mutmut_35",
+      "status": "survived",
+      "diff": [
+        "-            host = self._parse_host(self.buffer, start, is_opaque=not url.is_special)",
+        "+            host = self._parse_host(self.buffer, start, is_opaque=None)"
+      ],
+      "class": "equivalent",
+      "reason": "a file URL is special, so is_opaque is False; None is falsy too"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁfile_host_state__mutmut_52",
+      "status": "survived",
+      "diff": [
+        "-        self.buffer += self.input[start:end]",
+        "+        self.buffer = self.input[start:end]"
+      ],
+      "class": "equivalent",
+      "reason": "buffer is empty whenever this state's run starts and one run reaches the next delimiter, so = and += give the same buffer"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁfile_state__mutmut_29",
+      "status": "survived",
+      "diff": [
+        "-            url.query = \"\"",
+        "+            url.query = None"
+      ],
+      "class": "equivalent",
+      "reason": "the query state always ends at '#' or EOF by setting query to (query or \"\") + buffer, so a null query becomes \"\" there"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁfragment_state__mutmut_12",
+      "status": "survived",
+      "diff": [
+        "-        self.url.fragment = ((self.url.fragment or \"\")",
+        "+        self.url.fragment = ((self.url.fragment and \"\")"
+      ],
+      "class": "equivalent",
+      "reason": "fragment is \"\" when the fragment state runs (every way into it sets it to \"\") and the state consumes the rest of the input in one run"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁfragment_state__mutmut_4",
+      "status": "survived",
+      "diff": [
+        "-        self.pointer = end - 1",
+        "+        self.pointer = end + 1"
+      ],
+      "class": "equivalent",
+      "reason": "both values end the main loop after this step; the skipped EOF step of the fragment state does nothing"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁhost_state__mutmut_18",
+      "status": "survived",
+      "diff": [
+        "-            raise self.fail(\"host-missing\", \"empty host before ':'\")",
+        "+            raise self.fail(\"host-missing\", None)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁhost_state__mutmut_20",
+      "status": "survived",
+      "diff": [
+        "-            raise self.fail(\"host-missing\", \"empty host before ':'\")",
+        "+            raise self.fail(\"host-missing\", )"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁhost_state__mutmut_23",
+      "status": "survived",
+      "diff": [
+        "-            raise self.fail(\"host-missing\", \"empty host before ':'\")",
+        "+            raise self.fail(\"host-missing\", \"XXempty host before ':'XX\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁhost_state__mutmut_24",
+      "status": "survived",
+      "diff": [
+        "-            raise self.fail(\"host-missing\", \"empty host before ':'\")",
+        "+            raise self.fail(\"host-missing\", \"EMPTY HOST BEFORE ':'\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁhost_state__mutmut_36",
+      "status": "survived",
+      "diff": [
+        "-        if self.tracer is not None:",
+        "+        if self.tracer is None:"
+      ],
+      "class": "cosmetic",
+      "reason": "this condition only decides whether an explain note is built (note() itself ignores notes when nothing is tracing)"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁhost_state__mutmut_37",
+      "status": "survived",
+      "diff": [
+        "-            self.note(f\"host parsed as {_describe_host(url.host)}\")",
+        "+            self.note(None)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the text of an explain note"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁhost_state__mutmut_38",
+      "status": "survived",
+      "diff": [
+        "-            self.note(f\"host parsed as {_describe_host(url.host)}\")",
+        "+            self.note(f\"host parsed as {_describe_host(None)}\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the text of an explain note"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁhost_state__mutmut_56",
+      "status": "survived",
+      "diff": [
+        "-            raise self.fail(\"host-missing\", \"special URLs need a host\", at=self.pointer + 1)",
+        "+            raise self.fail(\"host-missing\", None, at=self.pointer + 1)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁhost_state__mutmut_59",
+      "status": "survived",
+      "diff": [
+        "-            raise self.fail(\"host-missing\", \"special URLs need a host\", at=self.pointer + 1)",
+        "+            raise self.fail(\"host-missing\", at=self.pointer + 1)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁhost_state__mutmut_63",
+      "status": "survived",
+      "diff": [
+        "-            raise self.fail(\"host-missing\", \"special URLs need a host\", at=self.pointer + 1)",
+        "+            raise self.fail(\"host-missing\", \"XXspecial URLs need a hostXX\", at=self.pointer + 1)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁhost_state__mutmut_64",
+      "status": "survived",
+      "diff": [
+        "-            raise self.fail(\"host-missing\", \"special URLs need a host\", at=self.pointer + 1)",
+        "+            raise self.fail(\"host-missing\", \"special urls need a host\", at=self.pointer + 1)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁhost_state__mutmut_65",
+      "status": "survived",
+      "diff": [
+        "-            raise self.fail(\"host-missing\", \"special URLs need a host\", at=self.pointer + 1)",
+        "+            raise self.fail(\"host-missing\", \"SPECIAL URLS NEED A HOST\", at=self.pointer + 1)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁhost_state__mutmut_87",
+      "status": "survived",
+      "diff": [
+        "-        if self.tracer is not None:",
+        "+        if self.tracer is None:"
+      ],
+      "class": "cosmetic",
+      "reason": "this condition only decides whether an explain note is built (note() itself ignores notes when nothing is tracing)"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁhost_state__mutmut_88",
+      "status": "survived",
+      "diff": [
+        "-            self.note(f\"host parsed as {_describe_host(url.host)}\")",
+        "+            self.note(None)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the text of an explain note"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁhost_state__mutmut_89",
+      "status": "survived",
+      "diff": [
+        "-            self.note(f\"host parsed as {_describe_host(url.host)}\")",
+        "+            self.note(f\"host parsed as {_describe_host(None)}\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the text of an explain note"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁno_scheme_state__mutmut_10",
+      "status": "survived",
+      "diff": [
+        "-                        \"no base URL\" if base is None else \"base URL has an opaque path\")",
+        "+                        )"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁno_scheme_state__mutmut_14",
+      "status": "survived",
+      "diff": [
+        "-                        \"no base URL\" if base is None else \"base URL has an opaque path\")",
+        "+                        \"no base URL\" if (base is None) and False else \"base URL has an opaque path\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁno_scheme_state__mutmut_15",
+      "status": "survived",
+      "diff": [
+        "-                        \"no base URL\" if base is None else \"base URL has an opaque path\")",
+        "+                        \"no base URL\" if (base is None) or True else \"base URL has an opaque path\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁno_scheme_state__mutmut_16",
+      "status": "survived",
+      "diff": [
+        "-                        \"no base URL\" if base is None else \"base URL has an opaque path\")",
+        "+                        \"XXno base URLXX\" if base is None else \"base URL has an opaque path\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁno_scheme_state__mutmut_17",
+      "status": "survived",
+      "diff": [
+        "-                        \"no base URL\" if base is None else \"base URL has an opaque path\")",
+        "+                        \"no base url\" if base is None else \"base URL has an opaque path\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁno_scheme_state__mutmut_18",
+      "status": "survived",
+      "diff": [
+        "-                        \"no base URL\" if base is None else \"base URL has an opaque path\")",
+        "+                        \"NO BASE URL\" if base is None else \"base URL has an opaque path\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁno_scheme_state__mutmut_19",
+      "status": "survived",
+      "diff": [
+        "-                        \"no base URL\" if base is None else \"base URL has an opaque path\")",
+        "+                        \"no base URL\" if base is not None else \"base URL has an opaque path\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁno_scheme_state__mutmut_20",
+      "status": "survived",
+      "diff": [
+        "-                        \"no base URL\" if base is None else \"base URL has an opaque path\")",
+        "+                        \"no base URL\" if base is None else \"XXbase URL has an opaque pathXX\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁno_scheme_state__mutmut_21",
+      "status": "survived",
+      "diff": [
+        "-                        \"no base URL\" if base is None else \"base URL has an opaque path\")",
+        "+                        \"no base URL\" if base is None else \"base url has an opaque path\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁno_scheme_state__mutmut_22",
+      "status": "survived",
+      "diff": [
+        "-                        \"no base URL\" if base is None else \"base URL has an opaque path\")",
+        "+                        \"no base URL\" if base is None else \"BASE URL HAS AN OPAQUE PATH\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁno_scheme_state__mutmut_8",
+      "status": "survived",
+      "diff": [
+        "-                        \"no base URL\" if base is None else \"base URL has an opaque path\")",
+        "+                        None)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁnote__mutmut_1",
+      "status": "survived",
+      "diff": [
+        "-    if self.tracer is not None:",
+        "+    if self.tracer is None:"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the text of an explain note"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁnote__mutmut_2",
+      "status": "survived",
+      "diff": [
+        "-        self._notes.append(message)",
+        "+        self._notes.append(None)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the text of an explain note"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁopaque_path_state__mutmut_18",
+      "status": "survived",
+      "diff": [
+        "-        self.error(\"invalid-URL-unit\", \"space in an opaque path\")",
+        "+        self.error(\"invalid-URL-unit\", None)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁopaque_path_state__mutmut_20",
+      "status": "survived",
+      "diff": [
+        "-        self.error(\"invalid-URL-unit\", \"space in an opaque path\")",
+        "+        self.error(\"invalid-URL-unit\", )"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁopaque_path_state__mutmut_24",
+      "status": "survived",
+      "diff": [
+        "-        self.error(\"invalid-URL-unit\", \"space in an opaque path\")",
+        "+        self.error(\"invalid-URL-unit\", \"XXspace in an opaque pathXX\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁopaque_path_state__mutmut_25",
+      "status": "survived",
+      "diff": [
+        "-        self.error(\"invalid-URL-unit\", \"space in an opaque path\")",
+        "+        self.error(\"invalid-URL-unit\", \"SPACE IN AN OPAQUE PATH\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁopaque_path_state__mutmut_3",
+      "status": "survived",
+      "diff": [
+        "-    assert parts is not None and isinstance(url.path, str)",
+        "+    assert parts is not None or isinstance(url.path, str)"
+      ],
+      "class": "equivalent",
+      "reason": "the assertion holds either way (both parts are true in the opaque path state)"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁopaque_path_state__mutmut_7",
+      "status": "survived",
+      "diff": [
+        "-        url.query = \"\"",
+        "+        url.query = None"
+      ],
+      "class": "equivalent",
+      "reason": "the query state always ends at '#' or EOF by setting query to (query or \"\") + buffer, so a null query becomes \"\" there"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁpath_start_state__mutmut_20",
+      "status": "survived",
+      "diff": [
+        "-        url.query = \"\"",
+        "+        url.query = None"
+      ],
+      "class": "equivalent",
+      "reason": "the query state always ends at '#' or EOF by setting query to (query or \"\") + buffer, so a null query becomes \"\" there"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁpath_state__mutmut_38",
+      "status": "survived",
+      "diff": [
+        "-            if self.tracer is not None:",
+        "+            if self.tracer is None:"
+      ],
+      "class": "cosmetic",
+      "reason": "this condition only decides whether an explain note is built (note() itself ignores notes when nothing is tracing)"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁpath_state__mutmut_39",
+      "status": "survived",
+      "diff": [
+        "-                self.note(f\"{buffer!r} is a double-dot segment: drop the previous segment\")",
+        "+                self.note(None)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the text of an explain note"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁpath_state__mutmut_60",
+      "status": "survived",
+      "diff": [
+        "-            url.query = \"\"",
+        "+            url.query = None"
+      ],
+      "class": "equivalent",
+      "reason": "the query state always ends at '#' or EOF by setting query to (query or \"\") + buffer, so a null query becomes \"\" there"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁpath_state__mutmut_75",
+      "status": "survived",
+      "diff": [
+        "-        self.buffer += utf8_percent_encode(self.input[start:end], PATH)",
+        "+        self.buffer = utf8_percent_encode(self.input[start:end], PATH)"
+      ],
+      "class": "equivalent",
+      "reason": "buffer is empty whenever this state's run starts (one run reaches the next delimiter, which flushes buffer), so = and += give the same buffer"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁport_state__mutmut_22",
+      "status": "survived",
+      "diff": [
+        "-            digits = self.buffer.lstrip(\"0\") or \"0\"",
+        "+            digits = self.buffer.lstrip(\"XX0XX\") or \"0\""
+      ],
+      "class": "equivalent",
+      "reason": "the port buffer only holds ASCII digits, so also stripping 'X' changes nothing"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁport_state__mutmut_26",
+      "status": "survived",
+      "diff": [
+        "-            if len(digits) > 5 or int(digits) > 65535:",
+        "+            if len(digits) > 6 or int(digits) > 65535:"
+      ],
+      "class": "equivalent",
+      "reason": "a six-digit number without leading zeros is at least 100000, which the int(digits) > 65535 check rejects anyway"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁport_state__mutmut_30",
+      "status": "survived",
+      "diff": [
+        "-                shown = self.buffer if len(self.buffer) <= 12 else self.buffer[:12] + \"...\"",
+        "+                shown = None"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁport_state__mutmut_31",
+      "status": "survived",
+      "diff": [
+        "-                shown = self.buffer if len(self.buffer) <= 12 else self.buffer[:12] + \"...\"",
+        "+                shown = self.buffer if (len(self.buffer) <= 12) and False else self.buffer[:12] + \"...\""
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁport_state__mutmut_32",
+      "status": "survived",
+      "diff": [
+        "-                shown = self.buffer if len(self.buffer) <= 12 else self.buffer[:12] + \"...\"",
+        "+                shown = self.buffer if (len(self.buffer) <= 12) or True else self.buffer[:12] + \"...\""
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁport_state__mutmut_33",
+      "status": "survived",
+      "diff": [
+        "-                shown = self.buffer if len(self.buffer) <= 12 else self.buffer[:12] + \"...\"",
+        "+                shown = self.buffer if len(self.buffer) < 12 else self.buffer[:12] + \"...\""
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁport_state__mutmut_34",
+      "status": "survived",
+      "diff": [
+        "-                shown = self.buffer if len(self.buffer) <= 12 else self.buffer[:12] + \"...\"",
+        "+                shown = self.buffer if len(self.buffer) <= 13 else self.buffer[:12] + \"...\""
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁport_state__mutmut_36",
+      "status": "survived",
+      "diff": [
+        "-                shown = self.buffer if len(self.buffer) <= 12 else self.buffer[:12] + \"...\"",
+        "+                shown = self.buffer if len(self.buffer) <= 12 else self.buffer[:13] + \"...\""
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁport_state__mutmut_37",
+      "status": "survived",
+      "diff": [
+        "-                shown = self.buffer if len(self.buffer) <= 12 else self.buffer[:12] + \"...\"",
+        "+                shown = self.buffer if len(self.buffer) <= 12 else self.buffer[:12] + \"XX...XX\""
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁport_state__mutmut_39",
+      "status": "survived",
+      "diff": [
+        "-                raise self.fail(\"port-out-of-range\", shown,",
+        "+                raise self.fail(\"port-out-of-range\", None,"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁport_state__mutmut_42",
+      "status": "survived",
+      "diff": [
+        "-                raise self.fail(\"port-out-of-range\", shown,",
+        "-                                at=self.pointer - len(self.buffer))",
+        "+                raise self.fail(\"port-out-of-range\", at=self.pointer - len(self.buffer))"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁport_state__mutmut_5",
+      "status": "survived",
+      "diff": [
+        "-        self.buffer += self.input[start:end]",
+        "+        self.buffer = self.input[start:end]"
+      ],
+      "class": "equivalent",
+      "reason": "buffer is empty whenever a run of digits starts (a run consumes every digit), so = and += give the same buffer"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁport_state__mutmut_63",
+      "status": "survived",
+      "diff": [
+        "-        raise self.fail(\"port-invalid\", f\"unexpected {c!r} in port\")",
+        "+        raise self.fail(\"port-invalid\", None)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁport_state__mutmut_65",
+      "status": "survived",
+      "diff": [
+        "-        raise self.fail(\"port-invalid\", f\"unexpected {c!r} in port\")",
+        "+        raise self.fail(\"port-invalid\", )"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁquery_state__mutmut_13",
+      "status": "survived",
+      "diff": [
+        "-        url.query = (url.query or \"\") + utf8_percent_encode(self.buffer, encode_set)",
+        "+        url.query = (url.query and \"\") + utf8_percent_encode(self.buffer, encode_set)"
+      ],
+      "class": "equivalent",
+      "reason": "query is \"\" whenever the query state flushes (every way into it sets query to \"\" first), and \"\" and \"\" is \"\""
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁquery_state__mutmut_19",
+      "status": "survived",
+      "diff": [
+        "-        self.buffer = \"\"",
+        "+        self.buffer = None"
+      ],
+      "class": "equivalent",
+      "reason": "after the flush buffer is never read again: the parser goes on in the fragment state or stops at EOF"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁquery_state__mutmut_20",
+      "status": "survived",
+      "diff": [
+        "-        self.buffer = \"\"",
+        "+        self.buffer = \"XXXX\""
+      ],
+      "class": "equivalent",
+      "reason": "after the flush buffer is never read again: the parser goes on in the fragment state or stops at EOF"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁquery_state__mutmut_37",
+      "status": "survived",
+      "diff": [
+        "-        self.buffer += self.input[start:end]",
+        "+        self.buffer = self.input[start:end]"
+      ],
+      "class": "equivalent",
+      "reason": "buffer is empty whenever this state's run starts and one run reaches the next delimiter, so = and += give the same buffer"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁrelative_state__mutmut_2",
+      "status": "survived",
+      "diff": [
+        "-    assert base is not None and base.scheme != \"file\"",
+        "+    assert base is not None or base.scheme != \"file\""
+      ],
+      "class": "equivalent",
+      "reason": "the assertion holds either way: the relative state is only entered with a non-null, non-file base"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁrelative_state__mutmut_22",
+      "status": "survived",
+      "diff": [
+        "-        url.path = base.path if isinstance(base.path, str) else list(base.path)",
+        "+        url.path = base.path if (isinstance(base.path, str)) and False else list(base.path)"
+      ],
+      "class": "equivalent",
+      "reason": "the relative state never sees a base with an opaque path (the no scheme state fails for it or goes straight to the fragment state), so base.path is always a list"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁrelative_state__mutmut_23",
+      "status": "survived",
+      "diff": [
+        "-        url.path = base.path if isinstance(base.path, str) else list(base.path)",
+        "+        url.path = base.path if (isinstance(base.path, str)) or True else list(base.path)"
+      ],
+      "class": "equivalent",
+      "reason": "url.path then aliases the base record's list instead of a clone; the base record is parsed afresh for every call and discarded, so the aliasing cannot be observed"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁrelative_state__mutmut_28",
+      "status": "survived",
+      "diff": [
+        "-            url.query = \"\"",
+        "+            url.query = None"
+      ],
+      "class": "equivalent",
+      "reason": "the query state always ends at '#' or EOF by setting query to (query or \"\") + buffer, so a null query becomes \"\" there"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁrelative_state__mutmut_5",
+      "status": "survived",
+      "diff": [
+        "-    assert base is not None and base.scheme != \"file\"",
+        "+    assert base is not None and base.scheme != \"XXfileXX\""
+      ],
+      "class": "equivalent",
+      "reason": "the assertion holds either way: the relative state is only entered with a non-null, non-file base"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁrelative_state__mutmut_6",
+      "status": "survived",
+      "diff": [
+        "-    assert base is not None and base.scheme != \"file\"",
+        "+    assert base is not None and base.scheme != \"FILE\""
+      ],
+      "class": "equivalent",
+      "reason": "the assertion holds either way: the relative state is only entered with a non-null, non-file base"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁscheme_start_state__mutmut_3",
+      "status": "survived",
+      "diff": [
+        "-        self.buffer += c.lower()",
+        "+        self.buffer = c.lower()"
+      ],
+      "class": "equivalent",
+      "reason": "buffer is empty in the scheme start state, which only runs on the first code point"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁscheme_state__mutmut_32",
+      "status": "survived",
+      "diff": [
+        "-        if self.tracer is not None:",
+        "+        if self.tracer is None:"
+      ],
+      "class": "cosmetic",
+      "reason": "this condition only decides whether an explain note is built (note() itself ignores notes when nothing is tracing)"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁscheme_state__mutmut_33",
+      "status": "survived",
+      "diff": [
+        "-            self.note(f\"scheme is {buffer!r}\" + (\" (special)\" if url.is_special else \"\"))",
+        "+            self.note(None)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the text of an explain note"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁscheme_state__mutmut_35",
+      "status": "survived",
+      "diff": [
+        "-            self.note(f\"scheme is {buffer!r}\" + (\" (special)\" if url.is_special else \"\"))",
+        "+            self.note(f\"scheme is {buffer!r}\" + (\" (special)\" if (url.is_special) and False else \"\"))"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the text of an explain note"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁscheme_state__mutmut_36",
+      "status": "survived",
+      "diff": [
+        "-            self.note(f\"scheme is {buffer!r}\" + (\" (special)\" if url.is_special else \"\"))",
+        "+            self.note(f\"scheme is {buffer!r}\" + (\" (special)\" if (url.is_special) or True else \"\"))"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the text of an explain note"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁscheme_state__mutmut_37",
+      "status": "survived",
+      "diff": [
+        "-            self.note(f\"scheme is {buffer!r}\" + (\" (special)\" if url.is_special else \"\"))",
+        "+            self.note(f\"scheme is {buffer!r}\" + (\"XX (special)XX\" if url.is_special else \"\"))"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the text of an explain note"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁscheme_state__mutmut_38",
+      "status": "survived",
+      "diff": [
+        "-            self.note(f\"scheme is {buffer!r}\" + (\" (special)\" if url.is_special else \"\"))",
+        "+            self.note(f\"scheme is {buffer!r}\" + (\" (SPECIAL)\" if url.is_special else \"\"))"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the text of an explain note"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁscheme_state__mutmut_39",
+      "status": "survived",
+      "diff": [
+        "-            self.note(f\"scheme is {buffer!r}\" + (\" (special)\" if url.is_special else \"\"))",
+        "+            self.note(f\"scheme is {buffer!r}\" + (\" (special)\" if url.is_special else \"XXXX\"))"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the text of an explain note"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁscheme_state__mutmut_68",
+      "status": "survived",
+      "diff": [
+        "-            url.path = \"\"",
+        "+            url.path = \"XXXX\""
+      ],
+      "class": "equivalent",
+      "reason": "for an opaque path the value is overwritten from the accumulated parts at '?', '#' or the end of the parse, before anything reads it"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁscheme_state__mutmut_78",
+      "status": "survived",
+      "diff": [
+        "-        self.note(\"no ':' after the scheme-like prefix; start over as a relative URL\")",
+        "+        self.note(None)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the text of an explain note"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁscheme_state__mutmut_79",
+      "status": "survived",
+      "diff": [
+        "-        self.note(\"no ':' after the scheme-like prefix; start over as a relative URL\")",
+        "+        self.note(\"XXno ':' after the scheme-like prefix; start over as a relative URLXX\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the text of an explain note"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁscheme_state__mutmut_80",
+      "status": "survived",
+      "diff": [
+        "-        self.note(\"no ':' after the scheme-like prefix; start over as a relative URL\")",
+        "+        self.note(\"no ':' after the scheme-like prefix; start over as a relative url\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the text of an explain note"
+    },
+    {
+      "name": "fingerpost._parser.xǁBasicParserǁscheme_state__mutmut_81",
+      "status": "survived",
+      "diff": [
+        "-        self.note(\"no ':' after the scheme-like prefix; start over as a relative URL\")",
+        "+        self.note(\"NO ':' AFTER THE SCHEME-LIKE PREFIX; START OVER AS A RELATIVE URL\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the text of an explain note"
+    },
+    {
+      "name": "fingerpost._parser.xǁParseFailureǁ__init____mutmut_1",
+      "status": "survived",
+      "diff": [
+        "-             errors: tuple[ValidationError, ...] = (), dropped_errors: int = 0) -> None:",
+        "+             errors: tuple[ValidationError, ...] = (), dropped_errors: int = 1) -> None:"
+      ],
+      "class": "equivalent",
+      "reason": "the default is only used by ParseFailure(None), the setter-only failures, which run_state_override swallows; every top-level failure passes dropped_errors"
+    },
+    {
+      "name": "fingerpost._parser.xǁParseFailureǁ__init____mutmut_2",
+      "status": "survived",
+      "diff": [
+        "-    super().__init__(error.code if error else \"failure\")",
+        "+    super().__init__(None)"
+      ],
+      "class": "equivalent",
+      "reason": "ParseFailure never leaves the package (URL(), the setters and explain() catch it and use .error/.errors), so its exception message is never seen"
+    },
+    {
+      "name": "fingerpost._parser.xǁParseFailureǁ__init____mutmut_3",
+      "status": "survived",
+      "diff": [
+        "-    super().__init__(error.code if error else \"failure\")",
+        "+    super().__init__(error.code if (error) and False else \"failure\")"
+      ],
+      "class": "equivalent",
+      "reason": "ParseFailure never leaves the package (URL(), the setters and explain() catch it and use .error/.errors), so its exception message is never seen"
+    },
+    {
+      "name": "fingerpost._parser.xǁParseFailureǁ__init____mutmut_5",
+      "status": "survived",
+      "diff": [
+        "-    super().__init__(error.code if error else \"failure\")",
+        "+    super().__init__(error.code if error else \"XXfailureXX\")"
+      ],
+      "class": "equivalent",
+      "reason": "ParseFailure never leaves the package (URL(), the setters and explain() catch it and use .error/.errors), so its exception message is never seen"
+    },
+    {
+      "name": "fingerpost._parser.xǁParseFailureǁ__init____mutmut_6",
+      "status": "survived",
+      "diff": [
+        "-    super().__init__(error.code if error else \"failure\")",
+        "+    super().__init__(error.code if error else \"FAILURE\")"
+      ],
+      "class": "equivalent",
+      "reason": "ParseFailure never leaves the package (URL(), the setters and explain() catch it and use .error/.errors), so its exception message is never seen"
+    },
+    {
+      "name": "fingerpost._percent.x__encode_match__mutmut_5",
+      "status": "survived",
+      "diff": [
+        "-    return \"\".join(_BYTE_TO_ESCAPE[b] for b in match.group().encode(\"utf-8\"))",
+        "+    return \"\".join(_BYTE_TO_ESCAPE[b] for b in match.group().encode(\"UTF-8\"))"
+      ],
+      "class": "equivalent",
+      "reason": "codec names are case-insensitive in Python: 'UTF-8' is the same codec as 'utf-8'"
+    },
+    {
+      "name": "fingerpost._percent.x_percent_decode_string__mutmut_4",
+      "status": "survived",
+      "diff": [
+        "-    return percent_decode(text.encode(\"utf-8\"))",
+        "+    return percent_decode(text.encode(\"UTF-8\"))"
+      ],
+      "class": "equivalent",
+      "reason": "codec names are case-insensitive in Python: 'UTF-8' is the same codec as 'utf-8'"
+    },
+    {
+      "name": "fingerpost._percent.x_to_scalar_values__mutmut_10",
+      "status": "survived",
+      "diff": [
+        "-    return text.encode(\"utf-16\", \"surrogatepass\").decode(\"utf-16\", \"replace\")",
+        "+    return text.encode(\"UTF-16\", \"surrogatepass\").decode(\"utf-16\", \"replace\")"
+      ],
+      "class": "equivalent",
+      "reason": "codec names are case-insensitive in Python: 'UTF-8' is the same codec as 'utf-8'"
+    },
+    {
+      "name": "fingerpost._percent.x_to_scalar_values__mutmut_14",
+      "status": "survived",
+      "diff": [
+        "-    return text.encode(\"utf-16\", \"surrogatepass\").decode(\"utf-16\", \"replace\")",
+        "+    return text.encode(\"utf-16\", \"surrogatepass\").decode(\"UTF-16\", \"replace\")"
+      ],
+      "class": "equivalent",
+      "reason": "codec names are case-insensitive in Python: 'UTF-8' is the same codec as 'utf-8'"
+    },
+    {
+      "name": "fingerpost._record.x_origin_of__mutmut_15",
+      "status": "survived",
+      "diff": [
+        "-        if inner is not None and inner.scheme in (\"http\", \"https\", \"file\"):",
+        "+        if inner is not None and inner.scheme in (\"http\", \"https\", \"XXfileXX\"):"
+      ],
+      "class": "equivalent",
+      "reason": "a file: origin is opaque here, so blob:file:... gets an opaque origin either way"
+    },
+    {
+      "name": "fingerpost._record.x_origin_of__mutmut_16",
+      "status": "survived",
+      "diff": [
+        "-        if inner is not None and inner.scheme in (\"http\", \"https\", \"file\"):",
+        "+        if inner is not None and inner.scheme in (\"http\", \"https\", \"FILE\"):"
+      ],
+      "class": "equivalent",
+      "reason": "a file: origin is opaque here, so blob:file:... gets an opaque origin either way"
+    },
+    {
+      "name": "fingerpost._record.x_starts_with_windows_drive_letter__mutmut_1",
+      "status": "survived",
+      "diff": [
+        "-def starts_with_windows_drive_letter(text: str, start: int = 0) -> bool:",
+        "+def starts_with_windows_drive_letter(text: str, start: int = 1) -> bool:"
+      ],
+      "class": "equivalent",
+      "reason": "both callers pass start explicitly"
+    },
+    {
+      "name": "fingerpost._record.x_starts_with_windows_drive_letter__mutmut_3",
+      "status": "survived",
+      "diff": [
+        "-    if len(text) - start < 2 or not is_windows_drive_letter(text[start : start + 2]):",
+        "+    if len(text) + start < 2 or not is_windows_drive_letter(text[start : start + 2]):"
+      ],
+      "class": "equivalent",
+      "reason": "with fewer than 2 code points left the two-code-point slice is shorter than 2, so is_windows_drive_letter() is false anyway"
+    },
+    {
+      "name": "fingerpost._record.xǁOriginǁ__eq____mutmut_2",
+      "status": "survived",
+      "diff": [
+        "-    if self.is_opaque or other.is_opaque:",
+        "+    if self.is_opaque and other.is_opaque:"
+      ],
+      "class": "equivalent",
+      "reason": "with only one side opaque the tuple comparison is false too: an opaque origin's scheme is None, a tuple origin's is not"
+    },
+    {
+      "name": "fingerpost._record.xǁOriginǁ__hash____mutmut_2",
+      "status": "survived",
+      "diff": [
+        "-    return hash((self.scheme, self.host, self.port)) if not self.is_opaque else id(self)",
+        "+    return hash((self.scheme, self.host, self.port)) if (not self.is_opaque) or True else id(self)"
+      ],
+      "class": "equivalent",
+      "reason": "only changes hash values, not which origins are equal: equal origins still hash alike, so sets and dicts behave the same"
+    },
+    {
+      "name": "fingerpost._record.xǁOriginǁ__hash____mutmut_3",
+      "status": "survived",
+      "diff": [
+        "-    return hash((self.scheme, self.host, self.port)) if not self.is_opaque else id(self)",
+        "+    return hash(None) if not self.is_opaque else id(self)"
+      ],
+      "class": "equivalent",
+      "reason": "only changes hash values, not which origins are equal: equal origins still hash alike, so sets and dicts behave the same"
+    },
+    {
+      "name": "fingerpost._record.xǁOriginǁ__hash____mutmut_5",
+      "status": "survived",
+      "diff": [
+        "-    return hash((self.scheme, self.host, self.port)) if not self.is_opaque else id(self)",
+        "+    return hash((self.scheme, self.host, self.port)) if not self.is_opaque else id(None)"
+      ],
+      "class": "equivalent",
+      "reason": "only changes hash values, not which origins are equal: equal origins still hash alike, so sets and dicts behave the same"
+    },
+    {
+      "name": "fingerpost._record.xǁOriginǁserialize__mutmut_1",
+      "status": "survived",
+      "diff": [
+        "-    if self.scheme is None or self.host is None:",
+        "+    if self.scheme is None and self.host is None:"
+      ],
+      "class": "equivalent",
+      "reason": "differs only for an Origin built by hand with a scheme but no host, which is not an origin (an HTML tuple origin always has a host); origin_of() never builds one"
+    },
+    {
+      "name": "fingerpost._search.x__as_usv__mutmut_2",
+      "status": "survived",
+      "diff": [
+        "-        raise TypeError(f\"{what} must be str, not {type(value).__name__}\")",
+        "+        raise TypeError(None)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the message of a TypeError (the exception type is unchanged)"
+    },
+    {
+      "name": "fingerpost._search.x__as_usv__mutmut_3",
+      "status": "survived",
+      "diff": [
+        "-        raise TypeError(f\"{what} must be str, not {type(value).__name__}\")",
+        "+        raise TypeError(f\"{what} must be str, not {type(None).__name__}\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the message of a TypeError (the exception type is unchanged)"
+    },
+    {
+      "name": "fingerpost._search.x__utf16_code_units__mutmut_4",
+      "status": "survived",
+      "diff": [
+        "-    return text.encode(\"utf-16-be\", \"surrogatepass\")",
+        "+    return text.encode(\"utf-16-be\", )"
+      ],
+      "class": "equivalent",
+      "reason": "names are scalar value strings (lone surrogates were replaced on the way in), so the encoder never consults its error handler"
+    },
+    {
+      "name": "fingerpost._search.x__utf16_code_units__mutmut_6",
+      "status": "survived",
+      "diff": [
+        "-    return text.encode(\"utf-16-be\", \"surrogatepass\")",
+        "+    return text.encode(\"UTF-16-BE\", \"surrogatepass\")"
+      ],
+      "class": "equivalent",
+      "reason": "codec names are case-insensitive in Python: 'UTF-8' is the same codec as 'utf-8'"
+    },
+    {
+      "name": "fingerpost._search.x__utf16_code_units__mutmut_7",
+      "status": "survived",
+      "diff": [
+        "-    return text.encode(\"utf-16-be\", \"surrogatepass\")",
+        "+    return text.encode(\"utf-16-be\", \"XXsurrogatepassXX\")"
+      ],
+      "class": "equivalent",
+      "reason": "names are scalar value strings (lone surrogates were replaced on the way in), so the encoder never consults its error handler"
+    },
+    {
+      "name": "fingerpost._search.x__utf16_code_units__mutmut_8",
+      "status": "survived",
+      "diff": [
+        "-    return text.encode(\"utf-16-be\", \"surrogatepass\")",
+        "+    return text.encode(\"utf-16-be\", \"SURROGATEPASS\")"
+      ],
+      "class": "equivalent",
+      "reason": "names are scalar value strings (lone surrogates were replaced on the way in), so the encoder never consults its error handler"
+    },
+    {
+      "name": "fingerpost._search.x_parse_form_urlencoded__mutmut_30",
+      "status": "survived",
+      "diff": [
+        "-            percent_decode(name.replace(b\"+\", b\" \")).decode(\"utf-8\", \"replace\"),",
+        "+            percent_decode(name.replace(b\"+\", b\" \")).decode(\"UTF-8\", \"replace\"),"
+      ],
+      "class": "equivalent",
+      "reason": "codec names are case-insensitive in Python: 'UTF-8' is the same codec as 'utf-8'"
+    },
+    {
+      "name": "fingerpost._search.x_parse_form_urlencoded__mutmut_45",
+      "status": "survived",
+      "diff": [
+        "-            percent_decode(value.replace(b\"+\", b\" \")).decode(\"utf-8\", \"replace\"),",
+        "+            percent_decode(value.replace(b\"+\", b\" \")).decode(\"UTF-8\", \"replace\"),"
+      ],
+      "class": "equivalent",
+      "reason": "codec names are case-insensitive in Python: 'UTF-8' is the same codec as 'utf-8'"
+    },
+    {
+      "name": "fingerpost._search.x_parse_form_urlencoded__mutmut_6",
+      "status": "survived",
+      "diff": [
+        "-    for chunk in to_scalar_values(text).encode(\"utf-8\").split(b\"&\"):",
+        "+    for chunk in to_scalar_values(text).encode(\"UTF-8\").split(b\"&\"):"
+      ],
+      "class": "equivalent",
+      "reason": "codec names are case-insensitive in Python: 'UTF-8' is the same codec as 'utf-8'"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁ__init____mutmut_17",
+      "status": "survived",
+      "diff": [
+        "-            self._list.append((_as_usv(name, \"name\"), _as_usv(value, \"value\")))",
+        "+            self._list.append((_as_usv(name, None), _as_usv(value, \"value\")))"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the name used in a TypeError message for a non-str argument"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁ__init____mutmut_20",
+      "status": "survived",
+      "diff": [
+        "-            self._list.append((_as_usv(name, \"name\"), _as_usv(value, \"value\")))",
+        "+            self._list.append((_as_usv(name, \"XXnameXX\"), _as_usv(value, \"value\")))"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the name used in a TypeError message for a non-str argument"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁ__init____mutmut_21",
+      "status": "survived",
+      "diff": [
+        "-            self._list.append((_as_usv(name, \"name\"), _as_usv(value, \"value\")))",
+        "+            self._list.append((_as_usv(name, \"NAME\"), _as_usv(value, \"value\")))"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the name used in a TypeError message for a non-str argument"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁ__init____mutmut_23",
+      "status": "survived",
+      "diff": [
+        "-            self._list.append((_as_usv(name, \"name\"), _as_usv(value, \"value\")))",
+        "+            self._list.append((_as_usv(name, \"name\"), _as_usv(value, None)))"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the name used in a TypeError message for a non-str argument"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁ__init____mutmut_26",
+      "status": "survived",
+      "diff": [
+        "-            self._list.append((_as_usv(name, \"name\"), _as_usv(value, \"value\")))",
+        "+            self._list.append((_as_usv(name, \"name\"), _as_usv(value, \"XXvalueXX\")))"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the name used in a TypeError message for a non-str argument"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁ__init____mutmut_27",
+      "status": "survived",
+      "diff": [
+        "-            self._list.append((_as_usv(name, \"name\"), _as_usv(value, \"value\")))",
+        "+            self._list.append((_as_usv(name, \"name\"), _as_usv(value, \"VALUE\")))"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the name used in a TypeError message for a non-str argument"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁ__init____mutmut_29",
+      "status": "survived",
+      "diff": [
+        "-        raise TypeError(\"URLSearchParams() takes str, not bytes; decode it first\")",
+        "+        raise TypeError(\"XXURLSearchParams() takes str, not bytes; decode it firstXX\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the message of a TypeError (the exception type is unchanged)"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁ__init____mutmut_30",
+      "status": "survived",
+      "diff": [
+        "-        raise TypeError(\"URLSearchParams() takes str, not bytes; decode it first\")",
+        "+        raise TypeError(\"urlsearchparams() takes str, not bytes; decode it first\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the message of a TypeError (the exception type is unchanged)"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁ__init____mutmut_41",
+      "status": "survived",
+      "diff": [
+        "-            self._list.append((_as_usv(items[0], \"name\"), _as_usv(items[1], \"value\")))",
+        "+            self._list.append((_as_usv(items[0], None), _as_usv(items[1], \"value\")))"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the name used in a TypeError message for a non-str argument"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁ__init____mutmut_45",
+      "status": "survived",
+      "diff": [
+        "-            self._list.append((_as_usv(items[0], \"name\"), _as_usv(items[1], \"value\")))",
+        "+            self._list.append((_as_usv(items[0], \"XXnameXX\"), _as_usv(items[1], \"value\")))"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the name used in a TypeError message for a non-str argument"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁ__init____mutmut_46",
+      "status": "survived",
+      "diff": [
+        "-            self._list.append((_as_usv(items[0], \"name\"), _as_usv(items[1], \"value\")))",
+        "+            self._list.append((_as_usv(items[0], \"NAME\"), _as_usv(items[1], \"value\")))"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the name used in a TypeError message for a non-str argument"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁ__init____mutmut_48",
+      "status": "survived",
+      "diff": [
+        "-            self._list.append((_as_usv(items[0], \"name\"), _as_usv(items[1], \"value\")))",
+        "+            self._list.append((_as_usv(items[0], \"name\"), _as_usv(items[1], None)))"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the name used in a TypeError message for a non-str argument"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁ__init____mutmut_52",
+      "status": "survived",
+      "diff": [
+        "-            self._list.append((_as_usv(items[0], \"name\"), _as_usv(items[1], \"value\")))",
+        "+            self._list.append((_as_usv(items[0], \"name\"), _as_usv(items[1], \"XXvalueXX\")))"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the name used in a TypeError message for a non-str argument"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁ__init____mutmut_53",
+      "status": "survived",
+      "diff": [
+        "-            self._list.append((_as_usv(items[0], \"name\"), _as_usv(items[1], \"value\")))",
+        "+            self._list.append((_as_usv(items[0], \"name\"), _as_usv(items[1], \"VALUE\")))"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the name used in a TypeError message for a non-str argument"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁ__repr____mutmut_1",
+      "status": "no tests",
+      "diff": [
+        "-    return f\"URLSearchParams({str(self)!r})\"",
+        "+    return f\"URLSearchParams({str(None)!r})\""
+      ],
+      "class": "cosmetic",
+      "reason": "only changes repr()"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁappend__mutmut_12",
+      "status": "survived",
+      "diff": [
+        "-    self._list.append((_as_usv(name, \"name\"), _as_usv(value, \"value\")))",
+        "+    self._list.append((_as_usv(name, \"name\"), _as_usv(value, \"XXvalueXX\")))"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the name used in a TypeError message for a non-str argument"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁappend__mutmut_13",
+      "status": "survived",
+      "diff": [
+        "-    self._list.append((_as_usv(name, \"name\"), _as_usv(value, \"value\")))",
+        "+    self._list.append((_as_usv(name, \"name\"), _as_usv(value, \"VALUE\")))"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the name used in a TypeError message for a non-str argument"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁappend__mutmut_3",
+      "status": "survived",
+      "diff": [
+        "-    self._list.append((_as_usv(name, \"name\"), _as_usv(value, \"value\")))",
+        "+    self._list.append((_as_usv(name, None), _as_usv(value, \"value\")))"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the name used in a TypeError message for a non-str argument"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁappend__mutmut_6",
+      "status": "survived",
+      "diff": [
+        "-    self._list.append((_as_usv(name, \"name\"), _as_usv(value, \"value\")))",
+        "+    self._list.append((_as_usv(name, \"XXnameXX\"), _as_usv(value, \"value\")))"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the name used in a TypeError message for a non-str argument"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁappend__mutmut_7",
+      "status": "survived",
+      "diff": [
+        "-    self._list.append((_as_usv(name, \"name\"), _as_usv(value, \"value\")))",
+        "+    self._list.append((_as_usv(name, \"NAME\"), _as_usv(value, \"value\")))"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the name used in a TypeError message for a non-str argument"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁappend__mutmut_9",
+      "status": "survived",
+      "diff": [
+        "-    self._list.append((_as_usv(name, \"name\"), _as_usv(value, \"value\")))",
+        "+    self._list.append((_as_usv(name, \"name\"), _as_usv(value, None)))"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the name used in a TypeError message for a non-str argument"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁdelete__mutmut_14",
+      "status": "survived",
+      "diff": [
+        "-        wanted = _as_usv(value, \"value\")",
+        "+        wanted = _as_usv(value, None)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the name used in a TypeError message for a non-str argument"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁdelete__mutmut_17",
+      "status": "survived",
+      "diff": [
+        "-        wanted = _as_usv(value, \"value\")",
+        "+        wanted = _as_usv(value, \"XXvalueXX\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the name used in a TypeError message for a non-str argument"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁdelete__mutmut_18",
+      "status": "survived",
+      "diff": [
+        "-        wanted = _as_usv(value, \"value\")",
+        "+        wanted = _as_usv(value, \"VALUE\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the name used in a TypeError message for a non-str argument"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁdelete__mutmut_3",
+      "status": "survived",
+      "diff": [
+        "-    name = _as_usv(name, \"name\")",
+        "+    name = _as_usv(name, None)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the name used in a TypeError message for a non-str argument"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁdelete__mutmut_6",
+      "status": "survived",
+      "diff": [
+        "-    name = _as_usv(name, \"name\")",
+        "+    name = _as_usv(name, \"XXnameXX\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the name used in a TypeError message for a non-str argument"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁdelete__mutmut_7",
+      "status": "survived",
+      "diff": [
+        "-    name = _as_usv(name, \"name\")",
+        "+    name = _as_usv(name, \"NAME\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the name used in a TypeError message for a non-str argument"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁget__mutmut_3",
+      "status": "survived",
+      "diff": [
+        "-    name = _as_usv(name, \"name\")",
+        "+    name = _as_usv(name, None)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the name used in a TypeError message for a non-str argument"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁget__mutmut_6",
+      "status": "survived",
+      "diff": [
+        "-    name = _as_usv(name, \"name\")",
+        "+    name = _as_usv(name, \"XXnameXX\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the name used in a TypeError message for a non-str argument"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁget__mutmut_7",
+      "status": "survived",
+      "diff": [
+        "-    name = _as_usv(name, \"name\")",
+        "+    name = _as_usv(name, \"NAME\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the name used in a TypeError message for a non-str argument"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁget_all__mutmut_3",
+      "status": "survived",
+      "diff": [
+        "-    name = _as_usv(name, \"name\")",
+        "+    name = _as_usv(name, None)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the name used in a TypeError message for a non-str argument"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁget_all__mutmut_6",
+      "status": "survived",
+      "diff": [
+        "-    name = _as_usv(name, \"name\")",
+        "+    name = _as_usv(name, \"XXnameXX\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the name used in a TypeError message for a non-str argument"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁget_all__mutmut_7",
+      "status": "survived",
+      "diff": [
+        "-    name = _as_usv(name, \"name\")",
+        "+    name = _as_usv(name, \"NAME\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the name used in a TypeError message for a non-str argument"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁhas__mutmut_12",
+      "status": "survived",
+      "diff": [
+        "-    return (name, _as_usv(value, \"value\")) in self._list",
+        "+    return (name, _as_usv(value, None)) in self._list"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the name used in a TypeError message for a non-str argument"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁhas__mutmut_15",
+      "status": "survived",
+      "diff": [
+        "-    return (name, _as_usv(value, \"value\")) in self._list",
+        "+    return (name, _as_usv(value, \"XXvalueXX\")) in self._list"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the name used in a TypeError message for a non-str argument"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁhas__mutmut_16",
+      "status": "survived",
+      "diff": [
+        "-    return (name, _as_usv(value, \"value\")) in self._list",
+        "+    return (name, _as_usv(value, \"VALUE\")) in self._list"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the name used in a TypeError message for a non-str argument"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁhas__mutmut_3",
+      "status": "survived",
+      "diff": [
+        "-    name = _as_usv(name, \"name\")",
+        "+    name = _as_usv(name, None)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the name used in a TypeError message for a non-str argument"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁhas__mutmut_6",
+      "status": "survived",
+      "diff": [
+        "-    name = _as_usv(name, \"name\")",
+        "+    name = _as_usv(name, \"XXnameXX\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the name used in a TypeError message for a non-str argument"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁhas__mutmut_7",
+      "status": "survived",
+      "diff": [
+        "-    name = _as_usv(name, \"name\")",
+        "+    name = _as_usv(name, \"NAME\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the name used in a TypeError message for a non-str argument"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁset__mutmut_12",
+      "status": "survived",
+      "diff": [
+        "-    name, value = _as_usv(name, \"name\"), _as_usv(value, \"value\")",
+        "+    name, value = _as_usv(name, \"name\"), _as_usv(value, \"XXvalueXX\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the name used in a TypeError message for a non-str argument"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁset__mutmut_13",
+      "status": "survived",
+      "diff": [
+        "-    name, value = _as_usv(name, \"name\"), _as_usv(value, \"value\")",
+        "+    name, value = _as_usv(name, \"name\"), _as_usv(value, \"VALUE\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the name used in a TypeError message for a non-str argument"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁset__mutmut_15",
+      "status": "survived",
+      "diff": [
+        "-    replaced = False",
+        "+    replaced = None"
+      ],
+      "class": "equivalent",
+      "reason": "replaced is only tested for truth; None is falsy like False"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁset__mutmut_3",
+      "status": "survived",
+      "diff": [
+        "-    name, value = _as_usv(name, \"name\"), _as_usv(value, \"value\")",
+        "+    name, value = _as_usv(name, None), _as_usv(value, \"value\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the name used in a TypeError message for a non-str argument"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁset__mutmut_6",
+      "status": "survived",
+      "diff": [
+        "-    name, value = _as_usv(name, \"name\"), _as_usv(value, \"value\")",
+        "+    name, value = _as_usv(name, \"XXnameXX\"), _as_usv(value, \"value\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the name used in a TypeError message for a non-str argument"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁset__mutmut_7",
+      "status": "survived",
+      "diff": [
+        "-    name, value = _as_usv(name, \"name\"), _as_usv(value, \"value\")",
+        "+    name, value = _as_usv(name, \"NAME\"), _as_usv(value, \"value\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the name used in a TypeError message for a non-str argument"
+    },
+    {
+      "name": "fingerpost._search.xǁURLSearchParamsǁset__mutmut_9",
+      "status": "survived",
+      "diff": [
+        "-    name, value = _as_usv(name, \"name\"), _as_usv(value, \"value\")",
+        "+    name, value = _as_usv(name, \"name\"), _as_usv(value, None)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the name used in a TypeError message for a non-str argument"
+    },
+    {
+      "name": "fingerpost._url.x__api_parse__mutmut_12",
+      "status": "survived",
+      "diff": [
+        "-        base_text = _coerce(base, \"base\")",
+        "+        base_text = _coerce(base, None)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the message of a TypeError (the exception type is unchanged)"
+    },
+    {
+      "name": "fingerpost._url.x__api_parse__mutmut_15",
+      "status": "survived",
+      "diff": [
+        "-        base_text = _coerce(base, \"base\")",
+        "+        base_text = _coerce(base, \"XXbaseXX\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the message of a TypeError (the exception type is unchanged)"
+    },
+    {
+      "name": "fingerpost._url.x__api_parse__mutmut_16",
+      "status": "survived",
+      "diff": [
+        "-        base_text = _coerce(base, \"base\")",
+        "+        base_text = _coerce(base, \"BASE\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the message of a TypeError (the exception type is unchanged)"
+    },
+    {
+      "name": "fingerpost._url.x__api_parse__mutmut_22",
+      "status": "survived",
+      "diff": [
+        "-            error = ValidationError(exc.error.code, None, f\"base URL: {exc.error.detail}\".strip())",
+        "+            error = ValidationError(exc.error.code, None, None)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._url.x__api_parse__mutmut_25",
+      "status": "survived",
+      "diff": [
+        "-            error = ValidationError(exc.error.code, None, f\"base URL: {exc.error.detail}\".strip())",
+        "+            error = ValidationError(exc.error.code, None, )"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the detail text of a validation error, never its code or index"
+    },
+    {
+      "name": "fingerpost._url.x__api_parse__mutmut_3",
+      "status": "survived",
+      "diff": [
+        "-    text = _coerce(url, \"url\")",
+        "+    text = _coerce(url, None)"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the message of a TypeError (the exception type is unchanged)"
+    },
+    {
+      "name": "fingerpost._url.x__api_parse__mutmut_37",
+      "status": "survived",
+      "diff": [
+        "-        assert exc.error is not None, \"a top-level parse always fails with a named error\"",
+        "+        assert exc.error is not None, \"XXa top-level parse always fails with a named errorXX\""
+      ],
+      "class": "equivalent",
+      "reason": "only changes the message of an assertion that cannot fail: a top-level parse always fails through fail(), which names the error"
+    },
+    {
+      "name": "fingerpost._url.x__api_parse__mutmut_38",
+      "status": "survived",
+      "diff": [
+        "-        assert exc.error is not None, \"a top-level parse always fails with a named error\"",
+        "+        assert exc.error is not None, \"A TOP-LEVEL PARSE ALWAYS FAILS WITH A NAMED ERROR\""
+      ],
+      "class": "equivalent",
+      "reason": "only changes the message of an assertion that cannot fail: a top-level parse always fails through fail(), which names the error"
+    },
+    {
+      "name": "fingerpost._url.x__api_parse__mutmut_6",
+      "status": "survived",
+      "diff": [
+        "-    text = _coerce(url, \"url\")",
+        "+    text = _coerce(url, \"XXurlXX\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the message of a TypeError (the exception type is unchanged)"
+    },
+    {
+      "name": "fingerpost._url.x__api_parse__mutmut_7",
+      "status": "survived",
+      "diff": [
+        "-    text = _coerce(url, \"url\")",
+        "+    text = _coerce(url, \"URL\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the message of a TypeError (the exception type is unchanged)"
+    },
+    {
+      "name": "fingerpost._url.x__coerce__mutmut_3",
+      "status": "survived",
+      "diff": [
+        "-        raise TypeError(f\"{what} must be str, not {type(value).__name__}; decode it first \"",
+        "+        raise TypeError(f\"{what} must be str, not {type(None).__name__}; decode it first \""
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the message of a TypeError (the exception type is unchanged)"
+    },
+    {
+      "name": "fingerpost._url.x__coerce__mutmut_4",
+      "status": "survived",
+      "diff": [
+        "-                        \"(URLs are text, and guessing an encoding here would hide bugs)\")",
+        "+                        \"XX(URLs are text, and guessing an encoding here would hide bugs)XX\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the message of a TypeError (the exception type is unchanged)"
+    },
+    {
+      "name": "fingerpost._url.x__coerce__mutmut_5",
+      "status": "survived",
+      "diff": [
+        "-                        \"(URLs are text, and guessing an encoding here would hide bugs)\")",
+        "+                        \"(urls are text, and guessing an encoding here would hide bugs)\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the message of a TypeError (the exception type is unchanged)"
+    },
+    {
+      "name": "fingerpost._url.x__coerce__mutmut_6",
+      "status": "survived",
+      "diff": [
+        "-                        \"(URLs are text, and guessing an encoding here would hide bugs)\")",
+        "+                        \"(URLS ARE TEXT, AND GUESSING AN ENCODING HERE WOULD HIDE BUGS)\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the message of a TypeError (the exception type is unchanged)"
+    },
+    {
+      "name": "fingerpost._url.x__coerce__mutmut_8",
+      "status": "survived",
+      "diff": [
+        "-    raise TypeError(f\"{what} must be str or URL, not {type(value).__name__}\")",
+        "+    raise TypeError(f\"{what} must be str or URL, not {type(None).__name__}\")"
+      ],
+      "class": "cosmetic",
+      "reason": "only changes the message of a TypeError (the exception type is unchanged)"
+    },
+    {
+      "name": "fingerpost._url.x_parse__mutmut_17",
+      "status": "survived",
+      "diff": [
+        "-        raise StrictModeError(first, _coerce(url, \"url\"), result.validation_errors)",
+        "+        raise StrictModeError(first, _coerce(url, None), result.validation_errors)"
+      ],
+      "class": "equivalent",
+      "reason": "the label only appears in _coerce's TypeError, which cannot happen here: URL(url) has already accepted the same argument"
+    },
+    {
+      "name": "fingerpost._url.x_parse__mutmut_20",
+      "status": "survived",
+      "diff": [
+        "-        raise StrictModeError(first, _coerce(url, \"url\"), result.validation_errors)",
+        "+        raise StrictModeError(first, _coerce(url, \"XXurlXX\"), result.validation_errors)"
+      ],
+      "class": "equivalent",
+      "reason": "the label only appears in _coerce's TypeError, which cannot happen here: URL(url) has already accepted the same argument"
+    },
+    {
+      "name": "fingerpost._url.x_parse__mutmut_21",
+      "status": "survived",
+      "diff": [
+        "-        raise StrictModeError(first, _coerce(url, \"url\"), result.validation_errors)",
+        "+        raise StrictModeError(first, _coerce(url, \"URL\"), result.validation_errors)"
+      ],
+      "class": "equivalent",
+      "reason": "the label only appears in _coerce's TypeError, which cannot happen here: URL(url) has already accepted the same argument"
+    }
+  ]
+}
