@@ -45,3 +45,26 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+
+# Mutation testing (Linux/macOS: `pip install mutmut==3.10.0 pytest hypothesis && mutmut run`).
+# The URL-parsing modules are mutated and checked against the conformance and
+# hostile-input suites; results are summarized in results/mutation.json.
+[tool.mutmut]
+source_paths = ["src/fingerpost"]
+only_mutate = [
+  "src/fingerpost/_parser.py",
+  "src/fingerpost/_host.py",
+  "src/fingerpost/_percent.py",
+  "src/fingerpost/_record.py",
+  "src/fingerpost/_url.py",
+  "src/fingerpost/_search.py",
+]
+pytest_add_cli_args_test_selection = [
+  "tests/test_wpt_url.py",
+  "tests/test_wpt_setters.py",
+  "tests/test_wpt_hosts.py",
+  "tests/test_validation_errors.py",
+  "tests/test_hostile.py",
+  "tests/test_search_params.py",
+]
+pytest_add_cli_args = ["-m", "not slow", "-p", "no:cacheprovider"]

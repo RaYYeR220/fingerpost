@@ -25,16 +25,16 @@ A Python service only redirects to its own site. It checks the target with the s
 
 ```python
 >>> from urllib.parse import urlsplit
->>> urlsplit("http:\\\\evil.example\\").netloc
-''                                  # no host, so "it must be a local path"
+>>> urlsplit("http:\\\\evil.example\\").netloc  # no host, so "it must be a local path"
+''
 ```
 
 The browser that follows the redirect reads the same string with the URL Standard:
 
 ```python
 >>> from fingerpost import URL
->>> URL("http:\\\\evil.example\\", "https://shop.example/").href
-'http://evil.example/'              # a different site
+>>> URL("http:\\\\evil.example\\", "https://shop.example/").href  # a different site
+'http://evil.example/'
 ```
 
 Neither parser is broken. `urllib.parse` follows RFC 3986, browsers follow the URL Standard, and
