@@ -167,9 +167,10 @@ some shells rewrite backslashes in arguments (Git Bash on Windows does; set
 
 ## Honest limits
 
-- **Pure Python speed.** About 20–40 µs for a typical URL; a 10 MB URL takes a few seconds. ada
-  (C++) is one to two orders of magnitude faster. Use Fingerpost where agreement with browsers
-  matters more than raw throughput.
+- **Pure Python speed.** About 30 µs for `https://example.org/`, 55–65 µs for a URL with every
+  component or a Unicode host, and 3.6 s for a 10 MB URL (CPython 3.11 and 3.14 on a laptop).
+  ada (C++) is one to two orders of magnitude faster. Use Fingerpost where agreement with
+  browsers matters more than raw throughput.
 - **Punycode labels are capped like browsers cap them:** decoding stops at 2,000 code points and
   encoding at 1,000 (the limits ICU and Firefox use; UTS #46 itself has none). Longer labels fail.
 - **No legacy encodings.** The basic URL parser's `encoding` argument only matters for HTML
