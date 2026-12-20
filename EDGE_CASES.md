@@ -66,6 +66,22 @@ marked UTS #46 or RFC.
 | Sorting `URLSearchParams` with astral characters | by UTF-16 code units, stable | `tests/test_search_params.py::test_sort_is_stable_and_by_utf16_code_units` |
 | Serializing then re-parsing any URL | identical URL (fixed point) | `tests/test_properties.py::test_serialization_is_a_fixed_point` |
 
+## Diagnostics and the Python API
+
+| Edge case | Rule | Test |
+|---|---|---|
+| A failure after more than 1,000 repaired errors | the fatal error is always the last entry; the rest are counted in `dropped_errors` | `tests/test_api_contract.py::test_fatal_error_is_kept_even_past_the_error_cap` |
+| Errors inside a percent-encoded host (`%31%32%37.0x1`) | indexes into the decoded host would be wrong, so they point at the host's start | `tests/test_api_contract.py::test_errors_inside_a_percent_encoded_host_point_at_the_host` |
+| An out-of-range IPv4 part that also fails | one `IPv4-out-of-range-part`, not two (IPv4 parser steps 7–9) | `tests/test_api_contract.py::test_ipv4_range_error_is_signalled_once_even_when_fatal` |
+| Two kinds of bad unit in one path segment | errors come out in input order | `tests/test_api_contract.py::test_errors_of_one_run_are_in_input_order` |
+| Assigning `href` | a new parse: its diagnostics replace the old ones | `tests/test_api_contract.py::test_href_setter_replaces_the_diagnostics` |
+| A URL used as a dict key, then changed | URLs are mutable, so unhashable (equality still works) | `tests/test_api_contract.py::test_url_is_mutable_so_not_hashable` |
+| `copy.copy(url)` | an independent URL, search params included | `tests/test_api_contract.py::test_copies_are_independent` |
+| Opaque origins | each equals itself and nothing else (HTML "same origin") | `tests/test_api_contract.py::test_opaque_origins_equal_only_themselves` |
+| A valid URL string | records no validation error at all, including a plain four-part IPv4 | `tests/test_beyond_wpt.py::test_valid_url_strings_record_no_validation_errors` |
+| `\` after a port | ends the port for special URLs, fails for others | `tests/test_beyond_wpt.py::test_backslash_ends_the_port_of_a_special_url` |
+| IPv6 pieces of five hex digits | `IPv6-invalid-code-point` at the fifth digit | `tests/test_beyond_wpt.py::test_ipv6_piece_has_at_most_four_hex_digits` |
+
 ## Internationalized hosts (UTS #46)
 
 | Edge case | Rule | Test |
