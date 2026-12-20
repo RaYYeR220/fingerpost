@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.venv-test/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+htmlcov/
+mutants/
+
+# Local caches for the Unicode table generator
+tools/ucd-cache/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Working notes that do not belong in the repository
+BRIEF.md
+SHIP-STATE.md
+*-internal/
+.remember/
+.claude/
+.agents/
+docs/superpowers/
+superpowers/
+mockups/
+variants/
+ui-prototypes/
+*.bundle
