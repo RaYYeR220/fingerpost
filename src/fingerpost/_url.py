@@ -39,7 +39,7 @@ def _api_parse(url: object, base: object = None) -> ParseResult:
         return parse_record(text, parsed_base)
     except ParseFailure as exc:
         assert exc.error is not None, "a top-level parse always fails with a named error"
-        raise URLParseError(exc.error, text, exc.errors) from None
+        raise URLParseError(exc.error, text, exc.errors, exc.dropped_errors) from None
 
 
 class URL:
@@ -93,7 +93,11 @@ class URL:
 
     @property
     def validation_errors(self) -> tuple[ValidationError, ...]:
-        """Non-fatal problems the parser repaired, in input order.
+        """Non-fatal problems the parser repaired, in the order the parser met them.
+
+        That is input order, except that problems found by the pre-pass
+        (leading/trailing C0 controls and spaces, tabs and newlines) come first,
+        as in the standard.
 
         Empty means the input was a *valid URL string*: exactly what the
         standard requires, nothing a browser had to fix up. Only the parse
@@ -128,8 +132,11 @@ class URL:
             result = parse_record(text)
         except ParseFailure as exc:
             assert exc.error is not None
-            raise URLParseError(exc.error, text, exc.errors) from None
+            raise URLParseError(exc.error, text, exc.errors, exc.dropped_errors) from None
         self._record = result.url
+        # A new href is a new parse, so its diagnostics replace the old ones.
+        self._errors = result.errors
+        self._dropped = result.dropped_errors
         if self._search_params is not None:
             self._search_params._replace_from_query(result.url.query)
 
@@ -147,8 +154,17 @@ class URL:
             return NotImplemented
         return self.href == other.href
 
-    def __hash__(self) -> int:
-        return hash(self.href)
+    # Equal URLs compare equal, but a URL is mutable (every setter changes it),
+    # so it is not hashable, like list and dict. Use ``url.href`` as a key.
+    __hash__ = None  # type: ignore[assignment]
+
+    def __copy__(self) -> URL:
+        clone = URL.__new__(URL)
+        clone._initialize(self._record.copy(), self._errors, self._dropped)
+        return clone
+
+    def __deepcopy__(self, memo: dict[int, object]) -> URL:
+        return self.__copy__()
 
     # ----------------------------------------------------------- components
 

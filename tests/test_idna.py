@@ -630,13 +630,15 @@ def test_million_character_domain(source: str) -> None:
     Each shape targets a step that is quadratic when written naively: Punycode
     over long or many labels, canonical reordering, Bidi and ContextJ scans. A
     quadratic step would take hours here; the worst shape (a third of a million
-    distinct labels) takes about 3 seconds per call on a laptop.
+    distinct labels) takes about 3 seconds per call on an idle laptop.
     """
     for call in (lambda: domain_parser(source), lambda: domain_to_unicode(source)):
         start = time.perf_counter()
         with contextlib.suppress(IdnaError):
             call()
-        assert time.perf_counter() - start < 10.0
+        # Generous on purpose: a busy or slow machine must not flake, and a
+        # quadratic step would still blow far past it (hours, not seconds).
+        assert time.perf_counter() - start < 60.0
 
 
 def test_domain_to_unicode() -> None:

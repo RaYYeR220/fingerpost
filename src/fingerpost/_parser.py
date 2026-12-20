@@ -27,13 +27,15 @@ from __future__ import annotations
 import bisect
 import contextlib
 import enum
+import heapq
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from typing import Final
 
 from ._errors import ValidationError
 from ._host import EMPTY_HOST, Domain, Host, HostFailure, parse_host
+from ._infra import ASCII_ALPHA, ASCII_ALPHANUMERIC, ASCII_DIGIT
 from ._percent import (
     C0_CONTROL,
     FRAGMENT,
@@ -121,10 +123,11 @@ class ParseFailure(Exception):
     """
 
     def __init__(self, error: ValidationError | None,
-                 errors: tuple[ValidationError, ...] = ()) -> None:
+                 errors: tuple[ValidationError, ...] = (), dropped_errors: int = 0) -> None:
         super().__init__(error.code if error else "failure")
         self.error = error
         self.errors = errors
+        self.dropped_errors = dropped_errors
 
 
 @dataclass(frozen=True, slots=True)
@@ -141,9 +144,7 @@ class _Terminate(Exception):
 _C0_OR_SPACE_MAX: Final = " "  # C0 controls are U+0000..U+001F; with SPACE: <= U+0020
 _TAB_OR_NEWLINE: Final = frozenset("\t\n\r")
 _REMOVE_TAB_NEWLINE: Final = {9: None, 10: None, 13: None}
-_ASCII_ALPHA: Final = frozenset("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
-_ASCII_DIGIT: Final = frozenset("0123456789")
-_SCHEME_CHARS: Final = _ASCII_ALPHA | _ASCII_DIGIT | frozenset("+-.")
+_SCHEME_CHARS: Final = ASCII_ALPHANUMERIC | frozenset("+-.")
 _END_OF_AUTHORITY: Final = frozenset("/?#")
 _SINGLE_DOT: Final = frozenset((".", "%2e"))
 _DOUBLE_DOT: Final = frozenset(("..", ".%2e", "%2e.", "%2e%2e"))
@@ -275,8 +276,10 @@ class BasicParser:
     def fail(self, code: str, detail: str = "", at: int | None = None) -> ParseFailure:
         """Record a fatal validation error and build the exception that ends the parse."""
         error = ValidationError(code, self._position(self.pointer if at is None else at), detail)
-        self._record(error)
-        return ParseFailure(error, tuple(self.errors))
+        # The fatal error bypasses the cap: whatever else was dropped, the list
+        # a caller gets always ends with the error that stopped the parse.
+        self.errors.append(error)
+        return ParseFailure(error, tuple(self.errors), self.dropped_errors)
 
     def _parse_host(self, text: str, start: int, *, is_opaque: bool) -> Host:
         def report(code: str, offset: int, detail: str) -> None:
@@ -290,20 +293,26 @@ class BasicParser:
     def _check_url_units(self, start: int, end: int) -> None:
         """Validation errors for non-URL units in input[start:end] (path, query, fragment)."""
         text = self.input
-        for match in _NOT_URL_UNIT.finditer(text, start, end):
+        units = ((m.start(), f"U+{ord(m.group()):04X} is not a URL code point")
+                 for m in _NOT_URL_UNIT.finditer(text, start, end))
+        percents = ((i, "'%' not followed by two hex digits")
+                    for i in self._bad_percents(start, end))
+        # Both streams are in ascending position and never share one ('%' is
+        # excluded from _NOT_URL_UNIT), so merging keeps errors in input order.
+        for position, detail in heapq.merge(units, percents):
             if len(self.errors) >= MAX_RECORDED_ERRORS:
-                # Past the cap only the count matters; skip building objects.
-                self.dropped_errors += 1
-                continue
-            ch = match.group()
-            self.error("invalid-URL-unit", f"U+{ord(ch):04X} is not a URL code point",
-                       at=match.start())
+                self.dropped_errors += 1  # past the cap only the count matters
+            else:
+                self.error("invalid-URL-unit", detail, at=position)
+
+    def _bad_percents(self, start: int, end: int) -> Iterator[int]:
+        text = self.input
         percent = text.find("%", start, end)
         while percent != -1:
             # The two digits are looked up in the whole input, not just this
             # run: "remaining" in the standard is the rest of the input.
             if not starts_with_two_hex_digits(text, percent + 1):
-                self.error("invalid-URL-unit", "'%' not followed by two hex digits", at=percent)
+                yield percent
             percent = text.find("%", percent + 1, end)
 
     def _run_end(self, pattern: re.Pattern[str]) -> int:
@@ -386,7 +395,7 @@ class BasicParser:
     # --------------------------------------------------------------- states
 
     def scheme_start_state(self, c: str | None) -> None:
-        if c in _ASCII_ALPHA:
+        if c in ASCII_ALPHA:
             assert c is not None
             self.buffer += c.lower()
             self.state = State.SCHEME
@@ -416,7 +425,8 @@ class BasicParser:
                     url.port = None
                 raise _Terminate
             self.buffer = ""
-            self.note(f"scheme is {buffer!r}" + (" (special)" if url.is_special else ""))
+            if self.tracer is not None:
+                self.note(f"scheme is {buffer!r}" + (" (special)" if url.is_special else ""))
             if url.scheme == "file":
                 if not self.remaining_starts_with("//"):
                     self.error("special-scheme-missing-following-solidus", at=self.pointer + 1)
@@ -556,7 +566,7 @@ class BasicParser:
             if self.at_sign_seen and self.buffer == "":
                 raise self.fail("host-missing", "nothing between '@' and the end of the authority")
             self._flush_userinfo()
-            if self.buffer:
+            if self.buffer and self.tracer is not None:
                 self.note(f"end of authority: rewind and read {self.buffer!r} again "
                           "as host (and port)")
             self.pointer -= len(self.buffer) + 1
@@ -578,7 +588,8 @@ class BasicParser:
                 raise ParseFailure(None)
             start = self.pointer - len(self.buffer)
             url.host = self._parse_host(self.buffer, start, is_opaque=not url.is_special)
-            self.note(f"host parsed as {_describe_host(url.host)}")
+            if self.tracer is not None:
+                self.note(f"host parsed as {_describe_host(url.host)}")
             self.buffer = ""
             self.state = State.PORT
         elif c is None or c in _END_OF_AUTHORITY or (url.is_special and c == "\\"):
@@ -590,7 +601,8 @@ class BasicParser:
                 raise ParseFailure(None)
             start = self.pointer + 1 - len(self.buffer)
             url.host = self._parse_host(self.buffer, start, is_opaque=not url.is_special)
-            self.note(f"host parsed as {_describe_host(url.host)}")
+            if self.tracer is not None:
+                self.note(f"host parsed as {_describe_host(url.host)}")
             self.buffer = ""
             self.state = State.PATH_START
             if self.state_override is not None:
@@ -624,7 +636,7 @@ class BasicParser:
 
     def port_state(self, c: str | None) -> None:
         url = self.url
-        if c in _ASCII_DIGIT:
+        if c in ASCII_DIGIT:
             start, end = self._take_run(_RUN_END_PORT)
             self.buffer += self.input[start:end]
         elif (c is None or c in _END_OF_AUTHORITY or (url.is_special and c == "\\")
@@ -765,7 +777,8 @@ class BasicParser:
                 url.shorten_path()
                 if not slash:
                     path.append("")
-                self.note(f"{buffer!r} is a double-dot segment: drop the previous segment")
+                if self.tracer is not None:
+                    self.note(f"{buffer!r} is a double-dot segment: drop the previous segment")
             elif _is_single_dot(buffer):
                 if not slash:
                     path.append("")

@@ -6,6 +6,7 @@
   "_explain.py",
   "_host.py",
   "_idna.py",
+  "_infra.py",
   "_normalize.py",
   "_parser.py",
   "_percent.py",

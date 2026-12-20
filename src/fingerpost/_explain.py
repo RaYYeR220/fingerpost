@@ -2,7 +2,8 @@
 
 The parser emits one ``TraceStep`` per state-machine step. Consecutive steps in
 the same state are merged into one row, so a 40-character URL explains itself
-in about ten lines, each linked to the state's definition in the standard.
+in about ten lines; the states it went through are listed at the end with links
+to their definitions in the standard.
 """
 
 from __future__ import annotations
@@ -11,8 +12,8 @@ from dataclasses import dataclass, field
 
 from ._errors import URLParseError, ValidationError
 from ._parser import ParseFailure, State, TraceStep, parse_record
-from ._percent import to_scalar_values
 from ._record import URLRecord, serialize
+from ._url import URL, _coerce
 
 
 @dataclass
@@ -54,6 +55,10 @@ class Explanation:
         else:
             lines.append(f"result: {self.href}")
             lines.append("valid URL string: " + ("yes" if not self.errors else "no"))
+        lines.append("")
+        lines.append("states, as defined in the standard:")
+        for state in dict.fromkeys(row.state for row in self.rows):
+            lines.append(f"  {state.value:<{width}}  {state.spec_anchor}")
         return "\n".join(lines)
 
 
@@ -72,19 +77,27 @@ def _merge(steps: list[TraceStep]) -> list[Row]:
     return rows
 
 
-def explain(url: str, base: str | None = None) -> Explanation:
-    """Parse ``url`` (against ``base``) and return the step-by-step explanation."""
-    text = to_scalar_values(url)
+def explain(url: str | URL, base: str | URL | None = None) -> Explanation:
+    """Parse ``url`` (against ``base``) and return the step-by-step explanation.
+
+    Arguments are checked and converted exactly as ``URL()`` does; an invalid
+    base raises ``URLParseError`` with ``position=None``, as ``URL()`` does.
+    """
+    text = _coerce(url, "url")
     base_record: URLRecord | None = None
+    base_text: str | None = None
     if base is not None:
+        base_text = _coerce(base, "base")
         try:
-            base_record = parse_record(to_scalar_values(base)).url
+            base_record = parse_record(base_text).url
         except ParseFailure as exc:
             assert exc.error is not None
-            raise URLParseError(exc.error, base, exc.errors) from None
+            error = ValidationError(exc.error.code, None, f"base URL: {exc.error.detail}".strip())
+            raise URLParseError(error, base_text, (error,)) from None
     steps: list[TraceStep] = []
     try:
         result = parse_record(text, base_record, tracer=steps.append)
     except ParseFailure as exc:
-        return Explanation(text, base, _merge(steps), None, exc.errors, exc.error)
-    return Explanation(text, base, _merge(steps), serialize(result.url), result.errors, None)
+        return Explanation(text, base_text, _merge(steps), None, exc.errors, exc.error)
+    return Explanation(text, base_text, _merge(steps), serialize(result.url), result.errors,
+                       None)

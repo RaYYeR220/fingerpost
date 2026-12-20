@@ -11,6 +11,8 @@ from __future__ import annotations
 import re
 from typing import Final
 
+from ._infra import ASCII_HEX_DIGIT
+
 _C0_AND_DEL: Final = frozenset(chr(i) for i in range(0x20)) | {"\x7f"}
 
 
@@ -25,6 +27,9 @@ class PercentEncodeSet:
         # Every set also holds all code points above U+007E; DEL is in _ascii.
         members = "".join(f"\\x{ord(ch):02x}" for ch in sorted(ascii_members))
         self.pattern = re.compile(f"[{members}\\x7f-\\U0010ffff]+")
+
+    def __repr__(self) -> str:
+        return f"<percent-encode set {self.name!r}>"
 
     def extend(self, name: str, extra: str) -> PercentEncodeSet:
         return PercentEncodeSet(name, self._ascii | frozenset(extra))
@@ -45,7 +50,6 @@ COMPONENT: Final = USERINFO.extend("component", "$%&+,")
 FORM_URLENCODED: Final = COMPONENT.extend("application/x-www-form-urlencoded", "!'()~")
 
 _BYTE_TO_ESCAPE: Final = tuple(f"%{b:02X}" for b in range(256))
-HEX_DIGITS: Final = frozenset("0123456789abcdefABCDEF")
 
 
 def to_scalar_values(text: str) -> str:
@@ -63,13 +67,6 @@ def to_scalar_values(text: str) -> str:
     # bytes; decoding with 'replace' then turns each unpaired one into U+FFFD
     # while a well-formed string comes back unchanged.
     return text.encode("utf-16", "surrogatepass").decode("utf-16", "replace")
-
-
-def utf8_percent_encode_char(ch: str, encode_set: PercentEncodeSet) -> str:
-    """UTF-8 percent-encode one scalar value using ``encode_set``."""
-    if ch not in encode_set:
-        return ch
-    return "".join(_BYTE_TO_ESCAPE[b] for b in ch.encode("utf-8"))
 
 
 def _encode_match(match: re.Match[str]) -> str:
@@ -123,5 +120,5 @@ def _is_hex_byte(byte: int) -> bool:
 
 def starts_with_two_hex_digits(text: str, start: int) -> bool:
     """True if ``text[start:start+2]`` are two ASCII hex digits."""
-    return (start + 1 < len(text) and text[start] in HEX_DIGITS
-            and text[start + 1] in HEX_DIGITS)
+    return (start + 1 < len(text) and text[start] in ASCII_HEX_DIGIT
+            and text[start + 1] in ASCII_HEX_DIGIT)

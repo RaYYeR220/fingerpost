@@ -11,7 +11,9 @@ Hostile input is easier to type with --escapes, which reads Python-style
 escapes in the arguments ('http://a\\x00b', '\\t', '\\ud800'), or by passing
 '-' to read the input verbatim from stdin.
 
-Exit codes: 0 success, 1 the input is not a (valid) URL, 2 usage error.
+Exit codes: 0 success; 1 the input is not a (valid) URL, or for ``diff`` the
+two parsers disagree (any verdict other than "agree" and "both-reject");
+2 usage error (bad arguments, an undecodable escape, a malformed batch line).
 """
 
 from __future__ import annotations
@@ -210,9 +212,6 @@ def main(argv: Sequence[str] | None = None, out: TextIO | None = None,
         result: int = args.handler(args, out, stdin)
     except UnicodeDecodeError as exc:
         sys.stderr.write(f"fingerpost: could not decode input: {exc}\n")
-        return EXIT_USAGE
-    except TypeError as exc:
-        sys.stderr.write(f"fingerpost: {exc}\n")
         return EXIT_USAGE
     return result
 

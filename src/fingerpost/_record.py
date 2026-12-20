@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from typing import Final
 
 from ._host import EmptyHost, Host
+from ._infra import ASCII_ALPHA
 
 SPECIAL_SCHEMES: Final[dict[str, int | None]] = {
     "ftp": 21,
@@ -66,15 +67,14 @@ class URLRecord:
             path.pop()
 
 
-_ASCII_ALPHA: Final = frozenset("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
 
 
 def is_windows_drive_letter(text: str) -> bool:
-    return len(text) == 2 and text[0] in _ASCII_ALPHA and text[1] in ":|"
+    return len(text) == 2 and text[0] in ASCII_ALPHA and text[1] in ":|"
 
 
 def is_normalized_windows_drive_letter(text: str) -> bool:
-    return len(text) == 2 and text[0] in _ASCII_ALPHA and text[1] == ":"
+    return len(text) == 2 and text[0] in ASCII_ALPHA and text[1] == ":"
 
 
 def starts_with_windows_drive_letter(text: str, start: int = 0) -> bool:
@@ -119,8 +119,9 @@ def serialize(url: URLRecord, *, exclude_fragment: bool = False) -> str:
 class Origin:
     """A tuple origin, or an opaque origin when ``scheme`` is None.
 
-    Opaque origins are never equal to anything, including themselves, which is
-    why ``__eq__`` is overridden instead of relying on the dataclass default.
+    Every opaque origin is unique: it equals itself and nothing else (HTML,
+    "same origin"), which is why ``__eq__`` compares identity for them instead
+    of relying on the dataclass default.
     """
 
     scheme: str | None = None
@@ -140,8 +141,10 @@ class Origin:
         return result
 
     def __eq__(self, other: object) -> bool:
-        if not isinstance(other, Origin) or self.is_opaque or other.is_opaque:
-            return False
+        if not isinstance(other, Origin):
+            return NotImplemented
+        if self.is_opaque or other.is_opaque:
+            return self is other
         return (self.scheme, self.host, self.port) == (other.scheme, other.host, other.port)
 
     def __hash__(self) -> int:

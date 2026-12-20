@@ -146,16 +146,19 @@ class URLParseError(ValueError):
         position: index in ``input`` where it was detected (``None`` if the
             failure came from the base URL).
         input: the string that was being parsed.
-        errors: every validation error recorded up to and including the fatal one.
+        errors: the validation errors recorded before the failure, ending with
+            the fatal one. Past the first 1,000 the earlier ones are only
+            counted, in ``dropped_errors``; the fatal error is always kept.
     """
 
     def __init__(self, error: ValidationError, input: str,
-                 errors: tuple[ValidationError, ...]) -> None:
+                 errors: tuple[ValidationError, ...], dropped_errors: int = 0) -> None:
         self.code = error.code
         self.position = error.position
         self.detail = error.detail
         self.input = input
         self.errors = errors
+        self.dropped_errors = dropped_errors
         super().__init__(self._render(error))
 
     def _render(self, error: ValidationError) -> str:

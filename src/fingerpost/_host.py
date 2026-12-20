@@ -10,10 +10,10 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Final
+from typing import ClassVar, Final
 
-from ._errors import ValidationError
 from ._idna import IdnaError, domain_parser
+from ._infra import ASCII_DIGIT, ASCII_HEX_DIGIT, ASCII_OCTAL_DIGIT
 from ._percent import (
     C0_CONTROL,
     percent_decode_string,
@@ -34,17 +34,13 @@ class HostFailure(Exception):
         self.offset = offset
         self.detail = detail
 
-    def as_error(self, base_position: int | None) -> ValidationError:
-        position = None if base_position is None else base_position + self.offset
-        return ValidationError(self.code, position, self.detail)
-
 
 @dataclass(frozen=True, slots=True)
 class Domain:
     """A non-empty ASCII domain, already through IDNA (e.g. ``xn--fa-hia.example``)."""
 
     value: str
-    kind: str = "domain"
+    kind: ClassVar[str] = "domain"
 
     def serialize(self) -> str:
         return self.value
@@ -55,7 +51,7 @@ class IPv4Address:
     """A 32-bit unsigned integer, however it was written (``0x7f.1``, ``2130706433``...)."""
 
     value: int
-    kind: str = "ipv4"
+    kind: ClassVar[str] = "ipv4"
 
     def serialize(self) -> str:
         n = self.value
@@ -67,7 +63,7 @@ class IPv6Address:
     """Eight 16-bit pieces."""
 
     pieces: tuple[int, int, int, int, int, int, int, int]
-    kind: str = "ipv6"
+    kind: ClassVar[str] = "ipv6"
 
     def serialize(self) -> str:
         return "[" + serialize_ipv6(self.pieces) + "]"
@@ -78,7 +74,7 @@ class OpaqueHost:
     """The host of a non-special URL: kept as written, apart from percent-encoding."""
 
     value: str
-    kind: str = "opaque"
+    kind: ClassVar[str] = "opaque"
 
     def serialize(self) -> str:
         return self.value
@@ -88,7 +84,7 @@ class OpaqueHost:
 class EmptyHost:
     """The empty host, e.g. of ``file:///etc/hosts`` or ``foo://``."""
 
-    kind: str = "empty"
+    kind: ClassVar[str] = "empty"
 
     def serialize(self) -> str:
         return ""
@@ -98,9 +94,6 @@ Host = Domain | IPv4Address | IPv6Address | OpaqueHost | EmptyHost
 EMPTY_HOST: Final = EmptyHost()
 
 FORBIDDEN_HOST_CODE_POINTS: Final = frozenset("\x00\t\n\r #/:<>?@[\\]^|")
-FORBIDDEN_DOMAIN_CODE_POINTS: Final = (
-    FORBIDDEN_HOST_CODE_POINTS | frozenset(chr(i) for i in range(0x20)) | {"%", "\x7f"}
-)
 
 _ASCII_URL_CODE_POINTS: Final = frozenset(
     "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!$&'()*+,-./:;=?@_~"
@@ -134,8 +127,9 @@ def parse_host(text: str, *, is_opaque: bool, report: Reporter) -> Host:
         # matters because a URL with an empty host cannot carry credentials.
         return parse_opaque_host(text, report) if text else EMPTY_HOST
     assert text, "the URL parser never asks for an empty non-opaque host"
-    if _contains_percent_encoded_byte(text):
-        report("domain-percent-encoded", 0, "")
+    first_escape = _first_percent_encoded_byte(text)
+    if first_escape != -1:
+        report("domain-percent-encoded", first_escape, "")
     # UTF-8 decode without BOM: the plain 'utf-8' codec keeps a leading U+FEFF
     # (unlike 'utf-8-sig'). Invalid sequences become U+FFFD, which the domain
     # parser then rejects as a disallowed code point.
@@ -149,17 +143,34 @@ def parse_host(text: str, *, is_opaque: bool, report: Reporter) -> Host:
     if ends_in_a_number(ascii_domain):
         if not domain.isascii():
             report("IPv4-non-ASCII-input", 0, "")
-        return IPv4Address(parse_ipv4(ascii_domain, report))
+        # Offsets found inside the IPv4 parser index ascii_domain. They are
+        # offsets into the host as written only when nothing changed its
+        # length: no percent-decoding and no IDNA mapping (ASCII input is only
+        # lowercased). Otherwise the error is reported at the host's start.
+        aligned = text.isascii() and first_escape == -1
+        try:
+            return IPv4Address(parse_ipv4(ascii_domain, report if aligned
+                                          else _at_start(report)))
+        except HostFailure as exc:
+            if not aligned:
+                exc.offset = 0
+            raise
     return Domain(ascii_domain)
 
 
-def _contains_percent_encoded_byte(text: str) -> bool:
+def _at_start(report: Reporter) -> Reporter:
+    def report_at_start(code: str, offset: int, detail: str) -> None:
+        report(code, 0, detail)
+    return report_at_start
+
+
+def _first_percent_encoded_byte(text: str) -> int:
     start = text.find("%")
     while start != -1:
         if starts_with_two_hex_digits(text, start + 1):
-            return True
+            return start
         start = text.find("%", start + 1)
-    return False
+    return -1
 
 
 def parse_opaque_host(text: str, report: Reporter) -> OpaqueHost:
@@ -187,11 +198,7 @@ def parse_opaque_host(text: str, report: Reporter) -> OpaqueHost:
 _MAX_SIGNIFICANT_DIGITS: Final = 40
 _HUGE: Final = 1 << 160
 
-_RADIX_DIGITS: Final = {
-    10: frozenset("0123456789"),
-    8: frozenset("01234567"),
-    16: frozenset("0123456789abcdefABCDEF"),
-}
+_RADIX_DIGITS: Final = {10: ASCII_DIGIT, 8: ASCII_OCTAL_DIGIT, 16: ASCII_HEX_DIGIT}
 
 
 def ends_in_a_number(text: str) -> bool:
@@ -236,6 +243,7 @@ def parse_ipv4(text: str, report: Reporter) -> int:
     if len(parts) > 4:
         raise HostFailure("IPv4-too-many-parts", 0, f"{len(parts)} parts")
     numbers: list[int] = []
+    starts: list[int] = []
     offset = 0
     for part in parts:
         result = parse_ipv4_number(part)
@@ -245,13 +253,19 @@ def parse_ipv4(text: str, report: Reporter) -> int:
         if non_decimal:
             report("IPv4-non-decimal-part", offset, part)
         numbers.append(value)
+        starts.append(offset)
         offset += len(part) + 1
-    if any(n > 255 for n in numbers):
-        report("IPv4-out-of-range-part", 0, "")
-    if any(n > 255 for n in numbers[:-1]):
-        raise HostFailure("IPv4-out-of-range-part", 0, "")
-    if numbers[-1] >= 256 ** (5 - len(numbers)):
-        raise HostFailure("IPv4-out-of-range-part", 0, "last part too large")
+    over = [i for i, n in enumerate(numbers) if n > 255]
+    if over:
+        # Step 7 signals one validation error; steps 8 and 9 then decide whether
+        # it is also a failure: a part before the last over 255, or a last part
+        # too big for the bytes left for it (1.256 is fine: 1.0.1.0).
+        where = starts[over[0]]
+        if over[0] < len(numbers) - 1:
+            raise HostFailure("IPv4-out-of-range-part", where, "")
+        if numbers[-1] >= 256 ** (5 - len(numbers)):
+            raise HostFailure("IPv4-out-of-range-part", where, "last part too large")
+        report("IPv4-out-of-range-part", where, "")
     ipv4 = numbers[-1]
     for counter, n in enumerate(numbers[:-1]):
         ipv4 += n * 256 ** (3 - counter)
@@ -262,8 +276,6 @@ def parse_ipv4(text: str, report: Reporter) -> int:
 # IPv6 (§3.5 "IPv6 parser", §3.6 "IPv6 serializer")
 # --------------------------------------------------------------------------
 
-_HEX: Final = frozenset("0123456789abcdefABCDEF")
-_DEC: Final = frozenset("0123456789")
 
 
 def parse_ipv6(text: str, report: Reporter, offset: int = 0) -> tuple[
@@ -302,7 +314,8 @@ def parse_ipv6(text: str, report: Reporter, offset: int = 0) -> tuple[
             compress = piece_index
             continue
         value = length = 0
-        while length < 4 and c() in _HEX:
+        piece_start = pointer
+        while length < 4 and c() in ASCII_HEX_DIGIT:
             value = value * 0x10 + int(text[pointer], 16)
             pointer += 1
             length += 1
@@ -320,9 +333,9 @@ def parse_ipv6(text: str, report: Reporter, offset: int = 0) -> tuple[
                         pointer += 1
                     else:
                         raise fail("IPv4-in-IPv6-invalid-code-point")
-                if c() not in _DEC:
+                if c() not in ASCII_DIGIT:
                     raise fail("IPv4-in-IPv6-invalid-code-point")
-                while c() in _DEC:
+                while c() in ASCII_DIGIT:
                     number = int(text[pointer])
                     if ipv4_piece is None:
                         ipv4_piece = number
@@ -349,7 +362,7 @@ def parse_ipv6(text: str, report: Reporter, offset: int = 0) -> tuple[
         elif c() is not None:
             raise fail("IPv6-invalid-code-point")
         if length > 1 and value < 0x10 ** (length - 1):
-            report("IPv6-piece-leading-zero", offset + pointer - length, "")
+            report("IPv6-piece-leading-zero", offset + piece_start, "")
         address[piece_index] = value
         piece_index += 1
     if compress is not None:
