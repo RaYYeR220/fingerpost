@@ -82,6 +82,11 @@ class State(enum.Enum):
     QUERY = "query state"
     FRAGMENT = "fragment state"
 
+    # Members are singletons, so identity hashing is exact; Enum's default
+    # hashes the member name in Python code, which showed up in profiles
+    # because the main loop looks up a handler on every step.
+    __hash__ = object.__hash__
+
     @property
     def spec_anchor(self) -> str:
         return "https://url.spec.whatwg.org/#" + self.value.replace(" ", "-")
@@ -225,29 +230,6 @@ class BasicParser:
         self._password: list[str] = []
         self._opaque_path: list[str] | None = None
         self._notes: list[str] = []
-        self._handlers: dict[State, Callable[[str | None], None]] = {
-            State.SCHEME_START: self.scheme_start_state,
-            State.SCHEME: self.scheme_state,
-            State.NO_SCHEME: self.no_scheme_state,
-            State.SPECIAL_RELATIVE_OR_AUTHORITY: self.special_relative_or_authority_state,
-            State.PATH_OR_AUTHORITY: self.path_or_authority_state,
-            State.RELATIVE: self.relative_state,
-            State.RELATIVE_SLASH: self.relative_slash_state,
-            State.SPECIAL_AUTHORITY_SLASHES: self.special_authority_slashes_state,
-            State.SPECIAL_AUTHORITY_IGNORE_SLASHES: self.special_authority_ignore_slashes_state,
-            State.AUTHORITY: self.authority_state,
-            State.HOST: self.host_state,
-            State.HOSTNAME: self.host_state,
-            State.PORT: self.port_state,
-            State.FILE: self.file_state,
-            State.FILE_SLASH: self.file_slash_state,
-            State.FILE_HOST: self.file_host_state,
-            State.PATH_START: self.path_start_state,
-            State.PATH: self.path_state,
-            State.OPAQUE_PATH: self.opaque_path_state,
-            State.QUERY: self.query_state,
-            State.FRAGMENT: self.fragment_state,
-        }
 
     # ------------------------------------------------------------------ setup
 
@@ -345,18 +327,18 @@ class BasicParser:
         """Run the state machine. Raises ParseFailure when the standard returns failure."""
         text = self.input
         n = len(text)
-        handlers = self._handlers
+        handlers = _HANDLERS
         tracer = self.tracer
         try:
             while True:
                 pointer = self.pointer
                 c = text[pointer] if pointer < n else None
                 if tracer is None:
-                    handlers[self.state](c)
+                    handlers[self.state](self, c)
                 else:
                     state = self.state
                     try:
-                        handlers[state](c)
+                        handlers[state](self, c)
                     finally:
                         self._emit(tracer, state, pointer, c)
                 if self.pointer >= n:
@@ -853,6 +835,16 @@ class BasicParser:
             self._check_url_units(start, end)
             self.url.fragment = ((self.url.fragment or "")
                                  + utf8_percent_encode(self.input[start:end], FRAGMENT))
+
+
+# One handler per state; each method is named after its state in the standard
+# ("scheme start state" -> scheme_start_state). The hostname state shares the
+# host state's steps, as it does in the standard.
+_HANDLERS: Final[dict[State, Callable[[BasicParser, str | None], None]]] = {
+    state: getattr(BasicParser, "host_state" if state is State.HOSTNAME
+                   else state.value.replace(" ", "_"))
+    for state in State
+}
 
 
 def _describe_host(host: Host | None) -> str:

@@ -21,6 +21,8 @@ REPRODUCERS = [
     pytest.param("file:///a:bc/%2e%2e/x", None, "file:///x", id="drive-letter-prefix-encoded"),
     pytest.param("http://\u0660\u0661\u0662/", None, None, id="bidi-rule"),
     pytest.param("http://xn--a.example/", None, "http://xn--a.example/", id="ascii-xn--label"),
+    pytest.param("wss://xn--xn--fa-hia.example/", None, "wss://xn--xn--fa-hia.example/",
+                 id="valid-idn-that-decodes-to-xn--"),
 ]
 
 

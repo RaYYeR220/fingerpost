@@ -133,12 +133,17 @@ def _has_opaque_path(base: str | None) -> bool:
 
 
 def _ascii_xn_label(ours: Ours, theirs: Result, text: str, base: str | None) -> bool:
-    """ASCII host with an invalid xn-- label: parses since the 8 Dec 2026 spec change."""
+    """Node rejects a host with an ``xn--`` label that the standard accepts.
+
+    Two causes, both fixed in ada 4.1: since the 8 December 2026 change an
+    ASCII host is lowercased and accepted even when its Punycode is invalid
+    (the strict run only records ``domain-to-ASCII``); and ada 3.3 also
+    rejects some labels that decode to valid IDNs (``xn--xn--fa-hia`` is
+    ``\u00a9xn--fa``, valid under UTS #46).
+    """
     if ours.url is None or not theirs.get("failure"):
         return False
-    labels = ours.url.hostname.split(".")
-    return (any(label.startswith("xn--") for label in labels)
-            and any(e.code == "domain-to-ASCII" for e in ours.url.validation_errors))
+    return any(label.startswith("xn--") for label in ours.url.hostname.split("."))
 
 
 def _opaque_base_with_hash(ours: Ours, theirs: Result, text: str, base: str | None) -> bool:

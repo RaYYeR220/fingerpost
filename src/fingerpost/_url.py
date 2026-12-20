@@ -66,7 +66,9 @@ class URL:
         self._record = record
         self._errors = errors
         self._dropped = dropped
-        self._search_params = URLSearchParams._attached(record.query, self._set_query)
+        # Created on first access: most callers never touch search_params, and
+        # building it means parsing the whole query a second time.
+        self._search_params: URLSearchParams | None = None
 
     def _set_query(self, query: str | None) -> None:
         self._record.query = query
@@ -123,7 +125,8 @@ class URL:
             assert exc.error is not None
             raise URLParseError(exc.error, text, exc.errors) from None
         self._record = result.url
-        self._search_params._replace_from_query(result.url.query)
+        if self._search_params is not None:
+            self._search_params._replace_from_query(result.url.query)
 
     def to_json(self) -> str:
         return self.href
@@ -244,14 +247,18 @@ class URL:
         record = self._record
         if text == "":
             record.query = None
-            self._search_params._replace_from_query(None)
+            if self._search_params is not None:
+                self._search_params._replace_from_query(None)
             return
         record.query = ""
         run_state_override(text[1:] if text.startswith("?") else text, record, State.QUERY)
-        self._search_params._replace_from_query(record.query)
+        if self._search_params is not None:
+            self._search_params._replace_from_query(record.query)
 
     @property
     def search_params(self) -> URLSearchParams:
+        if self._search_params is None:
+            self._search_params = URLSearchParams._attached(self._record.query, self._set_query)
         return self._search_params
 
     @property
