@@ -91,14 +91,16 @@ class TraceStep:
     """One step of the state machine.
 
     ``position`` indexes the original input (None at the EOF code point).
-    ``consumed`` is the text taken in this step: one code point normally, a
-    whole run for the run-consuming states. ``note`` explains a decision.
+    ``consumed`` is the text this step moved past: one code point normally, a
+    whole run for the run-consuming states, "" when the step only switched
+    state and left the code point to be read again, None at EOF. ``notes``
+    explain the decisions taken in the step.
     """
 
     state: State
     position: int | None
     consumed: str | None
-    note: str = ""
+    notes: tuple[str, ...] = ()
 
 
 Tracer = Callable[[TraceStep], None]
@@ -160,7 +162,7 @@ _RUN_END_QUERY: Final = re.compile(r"#")
 # ASCII URL code points and U+00A0..U+10FFFD, plus surrogates and the 66
 # noncharacters. '%' is handled separately by _BAD_PERCENT.
 _NONCHARACTERS: Final = "".join(
-    f"\\U{plane:05x}fffe\\U{plane:05x}ffff" for plane in range(0x11)
+    f"\\U{plane:04x}fffe\\U{plane:04x}ffff" for plane in range(0x11)
 )
 _NOT_URL_UNIT: Final = re.compile(
     "[^a-zA-Z0-9!$&'()*+,\\-./:;=?@_~%\\u00a0-\\U0010fffd]"
@@ -221,6 +223,7 @@ class BasicParser:
         self._username: list[str] = []
         self._password: list[str] = []
         self._opaque_path: list[str] | None = None
+        self._notes: list[str] = []
         self._handlers: dict[State, Callable[[str | None], None]] = {
             State.SCHEME_START: self.scheme_start_state,
             State.SCHEME: self.scheme_state,
@@ -305,6 +308,10 @@ class BasicParser:
         """Validation errors for non-URL units in input[start:end] (path, query, fragment)."""
         text = self.input
         for match in _NOT_URL_UNIT.finditer(text, start, end):
+            if len(self.errors) >= MAX_RECORDED_ERRORS:
+                # Past the cap only the count matters; skip building objects.
+                self.dropped_errors += 1
+                continue
             ch = match.group()
             self.error("invalid-URL-unit", f"U+{ord(ch):04X} is not a URL code point",
                        at=match.start())
@@ -329,8 +336,6 @@ class BasicParser:
         start = self.pointer
         end = self._run_end(pattern)
         self.pointer = end - 1
-        if self.tracer is not None and end - start > 1:
-            self.note(f"consumed a run of {end - start} code points")
         return start, end
 
     # ------------------------------------------------------------ main loop
@@ -345,9 +350,14 @@ class BasicParser:
             while True:
                 pointer = self.pointer
                 c = text[pointer] if pointer < n else None
-                if tracer is not None:
-                    tracer(TraceStep(self.state, self._position(pointer) if c else None, c))
-                handlers[self.state](c)
+                if tracer is None:
+                    handlers[self.state](c)
+                else:
+                    state = self.state
+                    try:
+                        handlers[state](c)
+                    finally:
+                        self._emit(tracer, state, pointer, c)
                 if self.pointer >= n:
                     break
                 self.pointer += 1
@@ -357,13 +367,22 @@ class BasicParser:
         self._flush_opaque_path()
         return ParseResult(self.url, tuple(self.errors), self.dropped_errors)
 
+    def _emit(self, tracer: Tracer, state: State, pointer: int, c: str | None) -> None:
+        after = self.pointer
+        if c is None:
+            consumed: str | None = None
+        elif after >= pointer:
+            consumed = self.input[pointer : after + 1]
+        else:
+            consumed = ""  # the code point will be read again by the next state
+        position = self._position(pointer) if c is not None else None
+        tracer(TraceStep(state, position, consumed, tuple(self._notes)))
+        self._notes.clear()
+
     def note(self, message: str) -> None:
         """Attach an explanation to the current step (only when tracing)."""
         if self.tracer is not None:
-            pointer = self.pointer
-            in_range = 0 <= pointer < len(self.input)
-            self.tracer(TraceStep(self.state, self._position(pointer) if in_range else None,
-                                  self.input[pointer] if in_range else None, message))
+            self._notes.append(message)
 
     def remaining_starts_with(self, prefix: str) -> bool:
         return self.input.startswith(prefix, self.pointer + 1)
@@ -548,13 +567,15 @@ class BasicParser:
                 buffer = buffer[cut + 1 :]
             target = self._password if self.password_token_seen else self._username
             target.append(utf8_percent_encode(buffer, USERINFO))
-            if self.tracer is not None:
-                self.note("'@' seen: everything before it is credentials, not the host")
+            self.note("'@' seen: everything before it is credentials, not the host")
             self.buffer = ""
         elif c is None or c in _END_OF_AUTHORITY or (url.is_special and c == "\\"):
             if self.at_sign_seen and self.buffer == "":
                 raise self.fail("host-missing", "nothing between '@' and the end of the authority")
             self._flush_userinfo()
+            if self.buffer:
+                self.note(f"end of authority: rewind and read {self.buffer!r} again "
+                          "as host (and port)")
             self.pointer -= len(self.buffer) + 1
             self.buffer = ""
             self.state = State.HOST
@@ -591,17 +612,32 @@ class BasicParser:
             self.state = State.PATH_START
             if self.state_override is not None:
                 raise _Terminate
-        elif c == "[":
-            self.inside_brackets = True
-            self.buffer += c
-        elif c == "]":
-            self.inside_brackets = False
-            self.buffer += c
-        elif c == ":":  # inside brackets: part of an IPv6 address
-            self.buffer += c
         else:
-            start, end = self._take_run(_RUN_END_HOST[url.is_special])
-            self.buffer += self.input[start:end]
+            # Ordinary code points, '[' and ']' (which only toggle
+            # insideBrackets) and ':' inside brackets all just append to the
+            # buffer, so they are consumed together as one run.
+            self._take_host_run(url.is_special)
+
+    def _take_host_run(self, special: bool) -> None:
+        text = self.input
+        pattern = _RUN_END_HOST[special]
+        start = position = self.pointer
+        while True:
+            match = pattern.search(text, position)
+            if match is None:
+                end = len(text)
+                break
+            ch = match.group()
+            if ch == "[":
+                self.inside_brackets = True
+            elif ch == "]":
+                self.inside_brackets = False
+            elif not (ch == ":" and self.inside_brackets):
+                end = match.start()
+                break
+            position = match.end()
+        self.pointer = end - 1
+        self.buffer += text[start:end]
 
     def port_state(self, c: str | None) -> None:
         url = self.url

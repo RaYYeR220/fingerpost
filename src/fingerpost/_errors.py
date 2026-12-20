@@ -47,7 +47,8 @@ ERRORS: dict[str, ErrorInfo] = {
     e.code: e
     for e in (
         _info("domain-to-ASCII", True,
-              "Unicode ToASCII failed when run with the strict flags."),
+              "The host is not a valid domain: UTS #46 ToASCII reported an error, "
+              "or the result is empty or contains a forbidden code point."),
         _info("domain-percent-encoded", False,
               "The host contains a percent-encoded byte."),
         _info("host-invalid-code-point", True,
