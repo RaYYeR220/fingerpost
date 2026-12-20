@@ -9,6 +9,7 @@ rather than vendored as JSON.
 from __future__ import annotations
 
 import pytest
+from conftest import safe_id
 
 from fingerpost import URL, URLSearchParams
 
@@ -68,13 +69,13 @@ SORT_CASES = [
 ]
 
 
-@pytest.mark.parametrize(("text", "expected"), PARSER_CASES, ids=[c[0] or "(empty)"
-                                                                  for c in PARSER_CASES])
+@pytest.mark.parametrize(("text", "expected"), PARSER_CASES,
+                         ids=[safe_id(c[0]) for c in PARSER_CASES])
 def test_urlencoded_parser(text: str, expected: list[tuple[str, str]]) -> None:
     assert URLSearchParams(text).items() == expected
 
 
-@pytest.mark.parametrize(("text", "expected"), SORT_CASES, ids=[c[0] for c in SORT_CASES])
+@pytest.mark.parametrize(("text", "expected"), SORT_CASES, ids=[safe_id(c[0]) for c in SORT_CASES])
 def test_sort_is_stable_and_by_utf16_code_units(text: str,
                                                expected: list[tuple[str, str]]) -> None:
     params = URLSearchParams(text)

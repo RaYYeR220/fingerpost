@@ -26,7 +26,7 @@ def _setter_cases() -> list[Any]:
         if attribute == "comment":
             continue
         for index, case in enumerate(cases):
-            label = case_id(index, case["new_value"], case["href"], width=60)
+            label = case_id(index, case["new_value"], case["href"])
             params.append(pytest.param(attribute, case, id=f"{attribute}-{label}"))
     return params
 

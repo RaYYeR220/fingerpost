@@ -16,6 +16,7 @@ from __future__ import annotations
 from typing import NamedTuple
 
 import pytest
+from conftest import safe_id
 
 from fingerpost import ERRORS, URL, StrictModeError, URLParseError, parse
 
@@ -98,7 +99,7 @@ CASES = [
 
 
 def _ids(case: Case) -> str:
-    return f"{case.code}: {case.input!r}"
+    return f"{case.code}-{safe_id(case.input)}"
 
 
 @pytest.mark.parametrize("case", CASES, ids=_ids)

@@ -39,7 +39,7 @@ def test_edge_case_table_is_not_empty() -> None:
 
 
 @pytest.mark.parametrize(("path", "function"), _edge_case_references(),
-                         ids=[f"{p}::{f}" for p, f in _edge_case_references()])
+                         ids=[f"{p[len('tests/'):]}-{f}" for p, f in _edge_case_references()])
 def test_every_edge_case_points_at_a_real_test(path: str, function: str) -> None:
     assert (ROOT / path).is_file(), path
     assert function in _functions(path), f"{function} not found in {path}"

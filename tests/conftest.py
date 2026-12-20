@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -22,14 +23,24 @@ def load_wpt(name: str) -> list[Any]:
     return [entry for entry in data if not isinstance(entry, str)]
 
 
-def case_id(index: int, text: str, base: str | None = None, width: int = 70) -> str:
-    """A readable pytest id: the case number plus a printable form of the input."""
-    shown = text.encode("unicode_escape").decode("ascii")
-    if base is not None:
-        shown += "  @ " + base.encode("unicode_escape").decode("ascii")
-    if len(shown) > width:
-        shown = shown[: width - 3] + "..."
-    return f"{index:04d} {shown}"
+_UNSAFE_ID = re.compile(r"[^A-Za-z0-9._-]+")
+
+
+def safe_id(text: str, width: int = 60) -> str:
+    """A pytest id made only of [A-Za-z0-9._-].
+
+    URL test inputs are full of '::', brackets, quotes and non-ASCII, which
+    pytest cannot select back by node id (``pytest 'file.py::test[...]'``).
+    Keeping ids plain means any single case can be re-run from the command line.
+    """
+    slug = _UNSAFE_ID.sub("_", text.encode("unicode_escape").decode("ascii")).strip("_")
+    return slug[:width] or "empty"
+
+
+def case_id(index: int, text: str, base: str | None = None, width: int = 60) -> str:
+    """A selectable pytest id: the case number plus a sanitized form of the input."""
+    shown = text if base is None else f"{text} @ {base}"
+    return f"{index:04d}-{safe_id(shown, width)}"
 
 
 def wpt_params(name: str) -> list[Any]:

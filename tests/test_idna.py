@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from conftest import safe_id
 from hypothesis import given
 from hypothesis import strategies as st
 
@@ -53,8 +54,7 @@ LENIENT_IGNORES = {
 
 
 def _ascii_id(text: str, limit: int = 48) -> str:
-    escaped = ascii(text)[1:-1]
-    return escaped if len(escaped) <= limit else escaped[:limit] + "..."
+    return safe_id(text, limit)
 
 
 # --------------------------------------------------------------------------- (a) WPT

@@ -53,7 +53,7 @@ def test_bytes_error_says_how_to_fix_it() -> None:
 @pytest.mark.parametrize("text", [
     "http://a%2Fb/", "http://a%00b/", "http://a%40b/", "http://a<b/", "http://a%25b/",
     "http://a b/", "http://exa\x7fmple/",
-], ids=["%2F", "%00", "%40", "<", "%25", "space", "DEL"])
+], ids=["pct-2F", "pct-00", "pct-40", "less-than", "pct-25", "space", "DEL"])
 def test_forbidden_domain_code_points_fail_even_when_percent_encoded(text: str) -> None:
     """Decoding %2F into a host would let 'a/b' smuggle a path into the host."""
     with pytest.raises(URLParseError) as raised:
