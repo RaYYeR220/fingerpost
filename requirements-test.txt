@@ -1,3 +1,5 @@
-# Pinned test-only dependencies. The library itself has no runtime dependencies.
+# Test-only dependencies, pinned. The library itself has no runtime dependencies.
 pytest==9.2.0
 hypothesis==6.177.1
+# ada 4.1: the URL parser inside Node.js, used as an independent oracle.
+ada-url==4.1.2
