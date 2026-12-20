@@ -102,6 +102,11 @@ class URL:
         return self._errors
 
     @property
+    def validation_error_count(self) -> int:
+        """All validation errors of the parse, including those past the recording cap."""
+        return len(self._errors) + self._dropped
+
+    @property
     def is_valid(self) -> bool:
         return not self._errors and not self._dropped
 
