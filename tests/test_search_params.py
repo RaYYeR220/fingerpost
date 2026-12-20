@@ -168,3 +168,58 @@ def test_non_string_values_are_rejected() -> None:
         URLSearchParams().append("a", 1)  # type: ignore[arg-type]
     with pytest.raises(TypeError, match="decode it first"):
         URLSearchParams(b"a=1")  # type: ignore[arg-type]
+
+
+def test_serializer_turns_every_space_into_a_plus() -> None:
+    """§5.2 urlencoded serializer: names and values are percent-encoded with
+    spaceAsPlus true, so each U+0020 becomes '+' (leading, trailing and repeated
+    ones too), while a tab is a C0 control and becomes %09."""
+    assert str(URLSearchParams([("a b", " c\td  ")])) == "a+b=+c%09d++"
+
+
+@pytest.mark.parametrize(("encoded", "decoded"), [
+    ("%4:", "%4:"), ("%4G", "%4G"), ("%4g", "%4g"), ("%6f", "o"), ("%6F", "o"), ("%2", "%2"),
+], ids=["colon-after-digit", "G", "g", "lower-f", "upper-F", "one-digit"])
+def test_percent_decode_needs_two_ascii_hex_digits(encoded: str, decoded: str) -> None:
+    """§1.3 percent-decode: a '%' is decoded only when the next two bytes are in
+    0x30-0x39, 0x41-0x46 or 0x61-0x66; otherwise it is kept as it is. ':' (0x3A)
+    and 'G' (0x47) are just past the ranges; 'f' and 'F' are their last members."""
+    assert URLSearchParams("a=" + encoded).get("a") == decoded
+
+
+def test_delete_with_a_value_removes_only_that_pair() -> None:
+    """§6.2 delete(name, value): "If value is given, then remove all tuples whose
+    name is name and value is value"."""
+    params = URLSearchParams("a=1&a=2&b=1")
+    params.delete("a", "1")
+    assert str(params) == "a=2&b=1"
+
+
+def test_set_appends_a_name_that_is_not_there() -> None:
+    """§6.2 set(name, value): "Otherwise, append (name, value) to this's list"."""
+    params = URLSearchParams("a=1")
+    params.set("b", "2")
+    assert params.items() == [("a", "1"), ("b", "2")]
+
+
+def test_equal_when_their_lists_are_equal() -> None:
+    """Two objects compare equal when their lists of name-value pairs (§6.2
+    "list") are equal, order included; a string is never equal to one."""
+    assert URLSearchParams("a=1&b=2") == URLSearchParams([("a", "1"), ("b", "2")])
+    assert URLSearchParams("a=1&b=2") != URLSearchParams("b=2&a=1")
+    assert URLSearchParams("a=1") != "a=1"
+
+
+def test_search_params_of_a_url_without_a_query() -> None:
+    """§6.1: the query object's list is parsed from the URL's query "if this's
+    URL's query is non-null", so a URL without a query has an empty one; the
+    search setter given "" and the href setter empty it again."""
+    url = URL("https://example.org/")
+    assert url.search_params.size == 0
+    url.search = "?a=1"
+    assert url.search_params.items() == [("a", "1")]
+    url.search = ""
+    assert url.search_params.size == 0
+    url.search = "?a=1"
+    url.href = "https://example.org/b"
+    assert url.search_params.size == 0

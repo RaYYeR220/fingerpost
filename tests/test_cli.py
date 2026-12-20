@@ -12,6 +12,7 @@ from pathlib import Path
 import pytest
 
 from fingerpost.__main__ import EXIT_INVALID, EXIT_OK, EXIT_USAGE, main
+from fingerpost._explain import explain
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -131,3 +132,45 @@ def test_runs_as_a_module_from_a_clean_checkout(argv: list[str]) -> None:
                                capture_output=True, text=True, env=env, timeout=60)
     assert completed.returncode == 0, completed.stderr
     assert completed.stdout
+
+
+def _rows(text: str, base: str | None = None) -> list[tuple[str, int | None, str]]:
+    return [(row.state.value, row.start, row.text) for row in explain(text, base).rows]
+
+
+def test_explain_rows_follow_the_state_machine() -> None:
+    """Each row is one state of §4.4's basic URL parser: where it started reading
+    and what it moved past, consecutive steps in that state merged.
+
+    "foo:x?y#z": scheme start appends 'f'; the scheme state reads "oo" and, at
+    ':', picks the opaque path state because remaining does not start with '/';
+    '?' and '#' switch to the query and fragment states.
+    """
+    assert _rows("foo:x?y#z") == [
+        ("scheme start state", 0, "f"),
+        ("scheme state", 1, "oo:"),
+        ("opaque path state", 4, "x?"),
+        ("query state", 6, "y#"),
+        ("fragment state", 8, "z"),
+    ]
+
+
+def test_explain_shows_steps_that_read_nothing_and_the_eof_step() -> None:
+    """A step that only switches state and "decreases pointer by 1" moves past
+    nothing (""), and the next state starts at the same index. A state first
+    entered at the EOF code point has no index (None).
+
+    "#f" against "about:blank": scheme start sees '#' (not an ASCII alpha) and
+    hands it to the no scheme state, which, because the base has an opaque path
+    and c is '#', goes straight to the fragment state.
+    """
+    assert _rows("#f", "about:blank") == [
+        ("scheme start state", 0, ""),
+        ("no scheme state", 0, "#"),
+        ("fragment state", 1, "f"),
+    ]
+    assert _rows("a:") == [
+        ("scheme start state", 0, "a"),
+        ("scheme state", 1, ":"),
+        ("opaque path state", None, ""),
+    ]
