@@ -265,7 +265,11 @@ class BasicParser:
     def _position(self, index: int) -> int:
         """Original-input index for a cleaned-input index (EOF maps to the end)."""
         if index >= len(self.input):
-            return self.positions.original(len(self.input) - 1) + 1 if self.input else 0
+            # EOF is just past the last code point read; for an input that was
+            # all C0 controls and spaces, that is just past the stripped prefix.
+            if not self.input:
+                return self.positions.original(0)
+            return self.positions.original(len(self.input) - 1) + 1
         return self.positions.original(max(index, 0))
 
     def error(self, code: str, detail: str = "", at: int | None = None) -> None:

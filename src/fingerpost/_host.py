@@ -178,12 +178,16 @@ def parse_opaque_host(text: str, report: Reporter) -> OpaqueHost:
     for i, ch in enumerate(text):
         if ch in FORBIDDEN_HOST_CODE_POINTS:
             raise HostFailure("host-invalid-code-point", i, repr(ch))
-    for i, ch in enumerate(text):
-        if ch == "%":
-            if not starts_with_two_hex_digits(text, i + 1):
-                report("invalid-URL-unit", i, "'%' not followed by two hex digits")
-        elif not is_url_code_point(ch):
-            report("invalid-URL-unit", i, f"U+{ord(ch):04X}")
+    # Steps 2 and 3 each test the whole input ("If input contains ..."), so each
+    # kind of problem is one validation error, reported at its first occurrence.
+    bad_unit = next((i for i, ch in enumerate(text)
+                     if ch != "%" and not is_url_code_point(ch)), None)
+    if bad_unit is not None:
+        report("invalid-URL-unit", bad_unit, f"U+{ord(text[bad_unit]):04X}")
+    bad_percent = next((i for i, ch in enumerate(text)
+                        if ch == "%" and not starts_with_two_hex_digits(text, i + 1)), None)
+    if bad_percent is not None:
+        report("invalid-URL-unit", bad_percent, "'%' not followed by two hex digits")
     return OpaqueHost(utf8_percent_encode(text, C0_CONTROL))
 
 
