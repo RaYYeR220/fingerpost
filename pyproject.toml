@@ -46,7 +46,9 @@ target-version = "py311"
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
 
-# Mutation testing (Linux/macOS: `pip install mutmut==3.10.0 pytest hypothesis && mutmut run`).
+# Mutation testing (Linux/macOS: `pip install mutmut==3.10.0 pytest hypothesis && mutmut run`,
+# then `python tools/mutation_report.py`, which needs every survivor explained in
+# tools/mutation_classification.json).
 # The URL-parsing modules are mutated and checked against the conformance and
 # hostile-input suites; results are summarized in results/mutation.json.
 [tool.mutmut]
@@ -66,5 +68,11 @@ pytest_add_cli_args_test_selection = [
   "tests/test_validation_errors.py",
   "tests/test_hostile.py",
   "tests/test_search_params.py",
+  "tests/test_beyond_wpt.py",
+  "tests/test_cli.py",
+  "tests/test_oracle_deviations.py",
+  "tests/test_docs.py",
+  "tests/test_api_contract.py",
 ]
 pytest_add_cli_args = ["-m", "not slow", "-p", "no:cacheprovider"]
+also_copy = ["README.md"]  # tests/test_docs.py runs the README's examples
