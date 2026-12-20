@@ -8,7 +8,10 @@ The library has no runtime dependencies, but the tests use pytest and
 Hypothesis. Rather than asking a reviewer to install those globally, this
 script keeps them in a private virtual environment (``.venv-test``) pinned by
 ``requirements-test.txt``, creates it on first use, and reuses it afterwards.
-Only the standard library is needed to run this file.
+``requirements-oracle.txt`` adds ada-url, an independent URL parser used as a
+differential oracle; it is installed if a wheel exists for this Python, and
+its tests are skipped (with a message) if not. Only the standard library is
+needed to run this file.
 """
 
 from __future__ import annotations
@@ -23,6 +26,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 VENV_DIR = ROOT / ".venv-test"
 REQUIREMENTS = ROOT / "requirements-test.txt"
+OPTIONAL_REQUIREMENTS = ROOT / "requirements-oracle.txt"
 # The requirements hash is stored inside the venv so an edited pin list
 # triggers a reinstall instead of silently testing with stale packages.
 STAMP = VENV_DIR / ".requirements.sha256"
@@ -36,7 +40,9 @@ def venv_python() -> Path:
 
 
 def requirements_digest() -> str:
-    return hashlib.sha256(REQUIREMENTS.read_bytes()).hexdigest()
+    digest = hashlib.sha256(REQUIREMENTS.read_bytes())
+    digest.update(OPTIONAL_REQUIREMENTS.read_bytes())
+    return digest.hexdigest()
 
 
 def ensure_test_environment() -> Path:
@@ -48,11 +54,12 @@ def ensure_test_environment() -> Path:
         print(f"[run_tests] creating test environment in {VENV_DIR.name}/ ...", flush=True)
         venv.EnvBuilder(with_pip=True, clear=True).create(VENV_DIR)
     print("[run_tests] installing pinned test dependencies ...", flush=True)
-    subprocess.run(
-        [str(python), "-m", "pip", "install", "--quiet", "--disable-pip-version-check",
-         "-r", str(REQUIREMENTS)],
-        check=True,
-    )
+    pip = [str(python), "-m", "pip", "install", "--quiet", "--disable-pip-version-check"]
+    subprocess.run([*pip, "-r", str(REQUIREMENTS)], check=True)
+    optional = subprocess.run([*pip, "--only-binary", ":all:", "-r", str(OPTIONAL_REQUIREMENTS)])
+    if optional.returncode != 0:
+        print("[run_tests] ada-url has no wheel for this Python; the ada differential tests "
+              "will be skipped.", flush=True)
     STAMP.write_text(wanted)
     return python
 
