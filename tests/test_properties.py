@@ -20,7 +20,8 @@ from fingerpost._percent import to_scalar_values
 
 # Characters that matter to URL parsing, weighted far above their natural
 # frequency, mixed with arbitrary Unicode (including lone surrogates).
-_SIGNIFICANT = list(":/\\?#[]@%.!$&'()*+,;=-_~ \t\n\r\x00\x1f\x7f|^`{}<>\"") + [
+_SIGNIFICANT = [
+    *":/\\?#[]@%.!$&'()*+,;=-_~ \t\n\r\x00\x1f\x7f|^`{}<>\"",
     "%2e", "%2E", "..", "xn--", "0x", "::", "//", "\\\\", "http:", "https:", "file:",
     "\u00ad", "\u200d", "\uff0e", "\u3002", "\u00df", "\ufffd", "\ud800", "\U0001f600",
 ]

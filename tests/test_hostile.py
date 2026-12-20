@@ -8,6 +8,7 @@ and nothing may take more than linear time.
 
 from __future__ import annotations
 
+import contextlib
 import time
 from collections.abc import Callable
 
@@ -181,10 +182,8 @@ LINEAR_CASES: dict[str, Builder] = {
 
 def _seconds(text: str) -> float:
     start = time.perf_counter()
-    try:
+    with contextlib.suppress(URLParseError):
         URL(text)
-    except URLParseError:
-        pass
     return time.perf_counter() - start
 
 

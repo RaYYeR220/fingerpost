@@ -7,6 +7,7 @@ are silently ignored rather than rejected. These cases pin that behaviour.
 
 from __future__ import annotations
 
+import contextlib
 from typing import Any
 
 import pytest
@@ -35,10 +36,8 @@ def test_setter(attribute: str, case: dict[str, Any]) -> None:
     url = URL(case["href"])
     if attribute == "href":
         # The only setter that can throw; the corpus expects the URL unchanged then.
-        try:
+        with contextlib.suppress(URLParseError):
             url.href = case["new_value"]
-        except URLParseError:
-            pass
     else:
         setattr(url, attribute, case["new_value"])
     for name, expected in case["expected"].items():

@@ -65,12 +65,12 @@ def test_bad_escape_is_a_usage_error() -> None:
 
 
 def test_stdin_input_is_taken_verbatim() -> None:
-    code, out = run("parse", "--json", "-", stdin="https://example.org/\u00e9\n")
+    _code, out = run("parse", "--json", "-", stdin="https://example.org/\u00e9\n")
     assert json.loads(out)["pathname"] == "/%C3%A9"
 
 
 def test_base_option() -> None:
-    code, out = run("parse", "--json", "../c", "--base", "https://example.org/a/b/")
+    _code, out = run("parse", "--json", "../c", "--base", "https://example.org/a/b/")
     assert json.loads(out)["href"] == "https://example.org/a/c"
 
 
@@ -95,7 +95,7 @@ def test_diff_flags_a_different_destination() -> None:
 
 
 def test_diff_json() -> None:
-    code, out = run("diff", "--json", "http://0x7f.1/")
+    _code, out = run("diff", "--json", "http://0x7f.1/")
     payload = json.loads(out)
     assert payload["verdict"] == "same-destination"
     assert payload["standard"]["host"] == "127.0.0.1"

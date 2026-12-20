@@ -10,6 +10,7 @@ from ._percent import USERINFO, to_scalar_values, utf8_percent_encode
 from ._record import URLRecord, origin_of, serialize, serialize_path
 from ._search import URLSearchParams
 
+
 def _coerce(value: object, what: str) -> str:
     """Accept a str or a URL (which stands for its href, as in JavaScript)."""
     if isinstance(value, URL):

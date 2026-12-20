@@ -1,4 +1,4 @@
-"""Command-line interface: ``python -m fingerpost <command> ...`` (or ``fingerpost`` when installed).
+"""Command-line interface: ``python -m fingerpost <command> ...`` (``fingerpost`` if installed).
 
 Commands:
   parse    show every component of a URL, or why it is not one

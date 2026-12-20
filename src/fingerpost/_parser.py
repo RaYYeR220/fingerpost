@@ -25,6 +25,7 @@ Three things are added on top of the standard:
 from __future__ import annotations
 
 import bisect
+import contextlib
 import enum
 import re
 from collections.abc import Callable
@@ -881,7 +882,5 @@ def run_state_override(text: str, url: URLRecord, state: State) -> None:
     host setter given "example.com:99999" still changes the hostname before
     the port is rejected, and the web-platform-tests check exactly that.
     """
-    try:
+    with contextlib.suppress(ParseFailure):
         BasicParser(text, url=url, state_override=state).run()
-    except ParseFailure:
-        pass

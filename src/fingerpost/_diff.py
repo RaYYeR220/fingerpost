@@ -28,11 +28,13 @@ from __future__ import annotations
 
 import platform
 import urllib.parse
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from typing import Any
 
 from ._errors import URLParseError
 from ._host import HostFailure, parse_host
+from ._percent import to_scalar_values
 from ._record import default_port
 from ._url import URL
 
@@ -110,7 +112,8 @@ def _canonical_host(host: str) -> str | None:
     if not host:
         return None
     try:
-        return parse_host(host, is_opaque=False, report=ignore).serialize()
+        # urllib passes lone surrogates through; the standard's input is scalar values.
+        return parse_host(to_scalar_values(host), is_opaque=False, report=ignore).serialize()
     except HostFailure:
         return None
 
@@ -177,7 +180,7 @@ def _cell(value: object) -> str:
     return text if text.isprintable() else repr(text)[1:-1]
 
 
-_VERDICT_TEXT = {
+_VERDICT_TEXT: dict[str, Callable[[Comparison], str]] = {
     "agree": lambda c: "agree - both parsers target the same scheme, host and port.",
     "same-destination": lambda c: (
         f"same destination, different spelling - urllib reports {c.urllib.host!r}, the "

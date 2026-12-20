@@ -14,8 +14,12 @@ from typing import Final
 
 from ._errors import ValidationError
 from ._idna import IdnaError, domain_parser
-from ._percent import C0_CONTROL, percent_decode_string, starts_with_two_hex_digits, \
-    utf8_percent_encode
+from ._percent import (
+    C0_CONTROL,
+    percent_decode_string,
+    starts_with_two_hex_digits,
+    utf8_percent_encode,
+)
 
 # Reports a non-fatal validation error: (code, offset into the host string, detail).
 Reporter = Callable[[str, int, str], None]
