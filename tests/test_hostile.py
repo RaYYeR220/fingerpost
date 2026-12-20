@@ -181,10 +181,16 @@ LINEAR_CASES: dict[str, Builder] = {
 
 
 def _seconds(text: str) -> float:
-    start = time.perf_counter()
+    """CPU time of one parse.
+
+    Process CPU time, not wall-clock time: other programs competing for the
+    machine (a busy CI runner, a reviewer's laptop mid-build) stretch wall time
+    unpredictably, but barely move the CPU time this process itself uses.
+    """
+    start = time.process_time()
     with contextlib.suppress(URLParseError):
         URL(text)
-    return time.perf_counter() - start
+    return time.process_time() - start
 
 
 @pytest.mark.slow
@@ -198,8 +204,8 @@ def test_parse_time_grows_linearly(name: str) -> None:
     build = LINEAR_CASES[name]
     small, large = build(50_000), build(200_000)
     _seconds(small)  # warm-up: first call pays for regex compilation and imports
-    t_small = min(_seconds(small) for _ in range(2))
-    t_large = min(_seconds(large) for _ in range(2))
+    t_small = min(_seconds(small) for _ in range(3))
+    t_large = min(_seconds(large) for _ in range(3))
     assert t_large < max(8 * t_small, 0.05), (t_small, t_large)
 
 
