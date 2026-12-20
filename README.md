@@ -17,6 +17,8 @@ python run_tests.py                     # the whole test suite, one command (Pyt
 
 Live playground (your browser checks our answers): **https://rayyer220.github.io/fingerpost/playground/**
 
+[![The playground: your browser's new URL(), Fingerpost and urllib.parse on the same input](docs/playground.png)](https://rayyer220.github.io/fingerpost/playground/)
+
 ---
 
 ## The problem, in one redirect
