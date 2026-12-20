@@ -13,30 +13,16 @@ dist/
 .coverage
 htmlcov/
 mutants/
+prof.out
 
 # Local caches for the Unicode table generator
 tools/ucd-cache/
+
+# Review screenshots of the playground
+playground/screenshots/
 
 # Editor / OS
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
-
-# Working notes that do not belong in the repository
-BRIEF.md
-SHIP-STATE.md
-*-internal/
-.remember/
-.claude/
-.agents/
-docs/superpowers/
-superpowers/
-mockups/
-variants/
-ui-prototypes/
-*.bundle
-prof.out
-
-# Review screenshots of the playground
-playground/screenshots/
