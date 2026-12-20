@@ -1,0 +1,220 @@
+{
+  "count": 1000000,
+  "seed": 2026,
+  "python": "3.11.1",
+  "ada_url": "4.1.2",
+  "node": "24.13.0 (ada 3.3.0)",
+  "seconds": 234.0,
+  "oracles": {
+    "ada": {
+      "agree": 1000000,
+      "agree_both_failed": 345921,
+      "unexplained": 0,
+      "known_deviations": {},
+      "known_examples": {},
+      "unexplained_examples": []
+    },
+    "node": {
+      "agree": 930245,
+      "agree_both_failed": 278984,
+      "unexplained": 0,
+      "known_deviations": {
+        "opaque-base-with-hash": 66061,
+        "bidi-rule": 876,
+        "ascii-xn--label": 2701,
+        "drive-letter-prefix": 117
+      },
+      "known_examples": {
+        "opaque-base-with-hash": [
+          {
+            "input": "x\\@1.2.3.::\\x\\y?\"<>`#?",
+            "base": "sc:opaque",
+            "fingerpost": {
+              "failure": true
+            },
+            "node": {
+              "href": "sc:opaque/x\\@1.2.3.::\\x\\y?%22%3C%3E`#?",
+              "origin": "null",
+              "protocol": "sc:",
+              "username": "",
+              "password": "",
+              "host": "",
+              "hostname": "",
+              "port": "",
+              "pathname": "opaque/x\\@1.2.3.::\\x\\y",
+              "search": "?%22%3C%3E`",
+              "hash": "#?"
+            }
+          },
+          {
+            "input": "h//u@v@%#2%98\u00ad%83: 80/ ",
+            "base": "sc:opaque",
+            "fingerpost": {
+              "failure": true
+            },
+            "node": {
+              "href": "sc:opaque/h//u@v@%#2%98%C2%AD%83:%2080/",
+              "origin": "null",
+              "protocol": "sc:",
+              "username": "",
+              "password": "",
+              "host": "",
+              "hostname": "",
+              "port": "",
+              "pathname": "opaque/h//u@v@%",
+              "search": "",
+              "hash": "#2%98%C2%AD%83:%2080/"
+            }
+          }
+        ],
+        "bidi-rule": [
+          {
+            "input": "ftp://:@\u0660\u0661\u0662..?\"<>`",
+            "base": "foo://host",
+            "fingerpost": {
+              "failure": true
+            },
+            "node": {
+              "href": "ftp://xn--8hbcd../?%22%3C%3E`",
+              "origin": "ftp://xn--8hbcd..",
+              "protocol": "ftp:",
+              "username": "",
+              "password": "",
+              "host": "xn--8hbcd..",
+              "hostname": "xn--8hbcd..",
+              "port": "",
+              "pathname": "/",
+              "search": "?%22%3C%3E`",
+              "hash": ""
+            }
+          },
+          {
+            "input": "\tftp:/\\:@\u0660\u0661\u0662:8080/C|/?%\u001f",
+            "base": "http://[::1]/",
+            "fingerpost": {
+              "failure": true
+            },
+            "node": {
+              "href": "ftp://xn--8hbcd:8080/C|/?%",
+              "origin": "ftp://xn--8hbcd:8080",
+              "protocol": "ftp:",
+              "username": "",
+              "password": "",
+              "host": "xn--8hbcd:8080",
+              "hostname": "xn--8hbcd",
+              "port": "8080",
+              "pathname": "/C|/",
+              "search": "?%",
+              "hash": ""
+            }
+          }
+        ],
+        "ascii-xn--label": [
+          {
+            "input": "\n HTTP:/xn--:6?5535/\u0000?a=]&c#f",
+            "base": "file://host/x/y",
+            "fingerpost": {
+              "href": "http://xn--:6/?5535/%00?a=]&c#f",
+              "origin": "http://xn--:6",
+              "protocol": "http:",
+              "username": "",
+              "password": "",
+              "host": "xn--:6",
+              "hostname": "xn--",
+              "port": "6",
+              "pathname": "/",
+              "search": "?5535/%00?a=]&c",
+              "hash": "#f"
+            },
+            "node": {
+              "failure": true
+            }
+          },
+          {
+            "input": " wss:///%40@xn--/a/../..?a=b#<>",
+            "base": "file://host/x/y",
+            "fingerpost": {
+              "href": "wss://%40@xn--/?a=b#%3C%3E",
+              "origin": "wss://xn--",
+              "protocol": "wss:",
+              "username": "%40",
+              "password": "",
+              "host": "xn--",
+              "hostname": "xn--",
+              "port": "",
+              "pathname": "/",
+              "search": "?a=b",
+              "hash": "#%3C%3E"
+            },
+            "node": {
+              "failure": true
+            }
+          }
+        ],
+        "drive-letter-prefix": [
+          {
+            "input": "\tfile:///a:b:c@\uff10\uff58\uff17\uff46.1:99999999999/a/../.. ",
+            "base": null,
+            "fingerpost": {
+              "href": "file:///",
+              "origin": "null",
+              "protocol": "file:",
+              "username": "",
+              "password": "",
+              "host": "",
+              "hostname": "",
+              "port": "",
+              "pathname": "/",
+              "search": "",
+              "hash": ""
+            },
+            "node": {
+              "href": "file:///a:b:c@%EF%BC%90%EF%BD%98%EF%BC%97%EF%BD%86.1:99999999999/",
+              "origin": "null",
+              "protocol": "file:",
+              "username": "",
+              "password": "",
+              "host": "",
+              "hostname": "",
+              "port": "",
+              "pathname": "/a:b:c@%EF%BC%90%EF%BD%98%EF%BC%97%EF%BD%86.1:99999999999/",
+              "search": "",
+              "hash": ""
+            }
+          },
+          {
+            "input": "FILE:a:b:c@\t[::1]:/../? x#`",
+            "base": "http://example.org/foo/bar",
+            "fingerpost": {
+              "href": "file:///?%20x#%60",
+              "origin": "null",
+              "protocol": "file:",
+              "username": "",
+              "password": "",
+              "host": "",
+              "hostname": "",
+              "port": "",
+              "pathname": "/",
+              "search": "?%20x",
+              "hash": "#%60"
+            },
+            "node": {
+              "href": "file:///a:b:c@[::1]:/?%20x#%60",
+              "origin": "null",
+              "protocol": "file:",
+              "username": "",
+              "password": "",
+              "host": "",
+              "hostname": "",
+              "port": "",
+              "pathname": "/a:b:c@[::1]:/",
+              "search": "?%20x",
+              "hash": "#%60"
+            }
+          }
+        ]
+      },
+      "unexplained_examples": []
+    }
+  }
+}
