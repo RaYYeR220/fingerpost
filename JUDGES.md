@@ -28,7 +28,7 @@ are skipped with a message.
 ## 3. Try to break it
 
 The quickest way is the playground, where **your browser's own `new URL()` is the referee**:
-https://rayyer220.github.io/fingerpost/playground/
+https://rayyer220.github.io/fingerpost/playground/ (a 98-second tour: https://youtu.be/DG2d25oeI04)
 
 Or from the checkout:
 

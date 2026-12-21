@@ -16,6 +16,7 @@ python run_tests.py                     # the whole test suite, one command (Pyt
 ```
 
 Live playground (your browser checks our answers): **https://rayyer220.github.io/fingerpost/playground/**
+· Demo video (98 s): **https://youtu.be/DG2d25oeI04**
 
 [![The playground: your browser's new URL(), Fingerpost and urllib.parse on the same input](docs/playground.png)](https://rayyer220.github.io/fingerpost/playground/)
 
